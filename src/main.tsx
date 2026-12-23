@@ -8,23 +8,32 @@ import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router';
 import { PersistGate } from 'redux-persist/integration/react';
 
-import { store, persistor } from './redux/store.ts';
-import routes from './routes.tsx';
+import { setDispatch } from '@/core/storeInjector';
+import { tokenProvider } from '@/core/tokenProvider';
+import { persistor, store } from '@/redux/store';
+import { router } from '@/routes';
 
-import './index.css';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
+import './index.css';
+
+store.subscribe(() => {
+  const state = store.getState();
+  tokenProvider.setTokens(state.auth.login.accessToken, state.auth.login.refreshToken);
+});
+
+setDispatch(store.dispatch);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LocalizationProvider dateAdapter={AdapterLuxon}>
-      <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <RouterProvider router={routes} />
-        </PersistGate>
-      </Provider>
-    </LocalizationProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <LocalizationProvider dateAdapter={AdapterLuxon}>
+          <RouterProvider router={router} />
+        </LocalizationProvider>
+      </PersistGate>
+    </Provider>
   </StrictMode>
 );

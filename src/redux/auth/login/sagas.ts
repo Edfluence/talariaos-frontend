@@ -12,7 +12,9 @@ export function* loginSaga(action: PayloadAction<TLoginPayload>) {
     yield put(loginSuccessAction(response));
   } catch (error: unknown) {
     if (error instanceof AxiosError) {
-      yield put(loginErrorAction(error.response?.data.message as string));
+      const message = error.response?.data?.message;
+      const errorText = Array.isArray(message) ? message.join('. ') : ((message as string) ?? 'Error desconocido');
+      yield put(loginErrorAction(errorText));
     } else {
       yield put(loginErrorAction('An unknown error occurred'));
     }

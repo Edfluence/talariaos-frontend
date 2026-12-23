@@ -1,30 +1,42 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 
-import AuthenticatedLayout from './Layouts/Authenticated';
-import GuestLayout from './Layouts/Guest';
-import { Home, Login } from './Pages';
+import GuestRoute from '@/Components/Routes/GuestRoute';
+import ProtectedRoute from '@/Components/Routes/ProtectedRoute';
+import Authenticated from '@/Layouts/Authenticated';
+import Guest from '@/Layouts/Guest';
+import { Home, Login } from '@/Pages';
 
-const routes = createBrowserRouter([
+export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <AuthenticatedLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        index: true,
-        element: <Home />
+        element: <Authenticated />,
+        children: [
+          {
+            path: '/',
+            element: <Home />
+          }
+        ]
       }
     ]
   },
   {
-    path: '/',
-    element: <GuestLayout />,
+    element: <GuestRoute />,
     children: [
       {
-        path: 'login',
-        element: <Login />
+        element: <Guest />,
+        children: [
+          {
+            path: '/login',
+            element: <Login />
+          }
+        ]
       }
     ]
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />
   }
 ]);
-
-export default routes;

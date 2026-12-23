@@ -9,7 +9,8 @@ const version = 1;
 const persistConfig = {
   key: 'root',
   storage,
-  version
+  version,
+  blacklist: ['auth']
 };
 
 const authPersistConfig = {

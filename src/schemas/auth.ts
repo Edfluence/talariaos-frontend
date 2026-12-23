@@ -4,12 +4,12 @@ import { isValidEmail } from '@/utils/email';
 
 export const emailField = yup
   .string()
-  .required('Email es requerido')
+  .required('El email es obligatorio')
   .test('is-valid-email', 'Email inválido', (value) => !!value && isValidEmail(value));
 
 export const loginSchema = yup.object({
   email: emailField,
-  password: yup.string().required('Contraseña es requerida')
+  password: yup.string().min(8, 'Mínimo 8 caracteres').required('La contraseña es obligatoria')
 });
 
 export type TLoginFormValues = yup.InferType<typeof loginSchema>;

@@ -29,6 +29,13 @@ export const authSlice = createSlice({
         isAuthenticated: true
       };
     },
+    refreshSuccessAction: (state: TAuthState, action: PayloadAction<TRefreshResponse>) => {
+      return {
+        ...state,
+        accessToken: action.payload.accessToken,
+        refreshToken: action.payload.refreshToken
+      };
+    },
     loginErrorAction: (state: TAuthState, action: PayloadAction<string>) => {
       return { ...state, ...initialState, error: action.payload, isLoading: false };
     },
@@ -38,5 +45,6 @@ export const authSlice = createSlice({
   }
 });
 
-export const { loginAction, loginSuccessAction, loginErrorAction, logoutAction } = authSlice.actions;
+export const { loginAction, loginSuccessAction, refreshSuccessAction, loginErrorAction, logoutAction } =
+  authSlice.actions;
 export default authSlice.reducer;
