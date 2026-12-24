@@ -1,9 +1,19 @@
 import { all } from 'redux-saga/effects';
 
 import { watchFetchProfile, watchLogin } from './auth/sagas';
-import { watchCreateReport, watchDetailReport, watchListReports } from './reports/sagas';
+import { watchListClients } from './clients/sagas';
+import { watchCreateReport, watchDetailReport, watchListReports, watchReprocessReport } from './reports/sagas';
 
 const rootSagas = function* () {
-  yield all([watchLogin(), watchFetchProfile(), watchListReports(), watchCreateReport(), watchDetailReport()]);
+  yield all([
+    watchLogin(),
+    watchFetchProfile(),
+    watchListClients(),
+    watchListReports(),
+    watchCreateReport(),
+    watchDetailReport(),
+    watchReprocessReport()
+  ]);
 };
+
 export default rootSagas;

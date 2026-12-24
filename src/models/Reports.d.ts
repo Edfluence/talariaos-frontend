@@ -19,4 +19,5 @@ type TListReportsQuery = {
   triageStatus?: TTriageStatus;
   priority?: TReportPriority;
   search?: string;
+  clientId?: string;
 };

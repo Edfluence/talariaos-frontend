@@ -6,7 +6,9 @@ const initialState: TReportsDetailState = {
   data: null,
   isLoading: false,
   error: null,
-  success: false
+  success: false,
+  isReprocessing: false,
+  reprocessError: null
 };
 
 export const reportsDetailSlice = createSlice({
@@ -21,9 +23,31 @@ export const reportsDetailSlice = createSlice({
     },
     detailErrorAction: (state: TReportsDetailState, action: PayloadAction<string>) => {
       return { ...state, isLoading: false, error: action.payload, success: false };
+    },
+    reprocessAction: (state: TReportsDetailState, _action: PayloadAction<string>) => {
+      return { ...state, isReprocessing: true, reprocessError: null };
+    },
+    reprocessSuccessAction: (state: TReportsDetailState, action: PayloadAction<TReportDetail>) => {
+      return {
+        ...state,
+        data: action.payload,
+        isReprocessing: false,
+        reprocessError: null
+      };
+    },
+    reprocessErrorAction: (state: TReportsDetailState, action: PayloadAction<string>) => {
+      return { ...state, isReprocessing: false, reprocessError: action.payload };
     }
   }
 });
 
-export const { detailAction, detailSuccessAction, detailErrorAction } = reportsDetailSlice.actions;
+export const {
+  detailAction,
+  detailSuccessAction,
+  detailErrorAction,
+  reprocessAction,
+  reprocessSuccessAction,
+  reprocessErrorAction
+} = reportsDetailSlice.actions;
+
 export default reportsDetailSlice.reducer;

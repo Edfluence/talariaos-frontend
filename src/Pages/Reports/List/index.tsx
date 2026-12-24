@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { DateTime } from 'luxon';
 import { useNavigate } from 'react-router';
 
+import { useAuth } from '@/hooks/useAuth';
+import { listAction as listClientsAction } from '@/redux/clients/slice';
 import { listAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 
@@ -28,48 +30,68 @@ const ReportsList = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const basePath = useReportsBasePath();
+  const { isAgency } = useAuth();
+
   const { data, isLoading, error, page, pageSize, filters } = useAppSelector((state) => state.reports.list);
+  const clientsList = useAppSelector((state) => state.clients.list.data);
+  const clientsLoaded = useAppSelector((state) => state.clients.list.success);
 
   useEffect(() => {
     dispatch(listAction({ page, pageSize, filters }));
-  }, [dispatch, page, pageSize, filters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, page, pageSize, JSON.stringify(filters)]);
+
+  useEffect(() => {
+    if (isAgency && !clientsLoaded) {
+      dispatch(listClientsAction({ page: 1, pageSize: 100, search: '' }));
+    }
+  }, [dispatch, isAgency, clientsLoaded]);
 
   const updateFilters = (patch: Partial<TReportsFilters>) => {
     dispatch(listAction({ page: 1, pageSize, filters: { ...filters, ...patch } }));
   };
 
-  const columns: GridColDef<TReportDetail>[] = [
-    {
-      field: 'title',
-      headerName: 'Título',
-      flex: 1,
-      minWidth: 260
-    },
-    {
-      field: 'status',
-      headerName: 'Estado',
-      width: 150,
-      renderCell: (params) => <StatusChip status={params.row.status} />
-    },
-    {
-      field: 'classification',
-      headerName: 'Clasificación',
-      width: 140,
-      renderCell: (params) => <ClassificationChip value={params.row.classification} />
-    },
-    {
-      field: 'priority',
-      headerName: 'Prioridad',
-      width: 120,
-      renderCell: (params) => <PriorityChip value={params.row.priority} />
-    },
-    {
-      field: 'createdAt',
-      headerName: 'Creado',
-      width: 170,
-      valueFormatter: (value: string) => DateTime.fromISO(value).toFormat('dd/LL/yyyy HH:mm')
+  const columns: GridColDef<TReportDetail>[] = useMemo(() => {
+    const base: GridColDef<TReportDetail>[] = [{ field: 'title', headerName: 'Título', flex: 1, minWidth: 260 }];
+
+    if (isAgency) {
+      base.push({
+        field: 'client',
+        headerName: 'Cliente',
+        width: 180,
+        valueGetter: (_, row) => row.client?.name ?? '—'
+      });
     }
-  ];
+
+    base.push(
+      {
+        field: 'status',
+        headerName: 'Estado',
+        width: 150,
+        renderCell: (params) => <StatusChip status={params.row.status} />
+      },
+      {
+        field: 'classification',
+        headerName: 'Clasificación',
+        width: 140,
+        renderCell: (params) => <ClassificationChip value={params.row.classification} />
+      },
+      {
+        field: 'priority',
+        headerName: 'Prioridad',
+        width: 120,
+        renderCell: (params) => <PriorityChip value={params.row.priority} />
+      },
+      {
+        field: 'createdAt',
+        headerName: 'Creado',
+        width: 170,
+        valueFormatter: (value: string) => DateTime.fromISO(value).toFormat('dd/LL/yyyy HH:mm')
+      }
+    );
+
+    return base;
+  }, [isAgency]);
 
   const rows = data?.items ?? [];
   const total = data?.meta.total ?? 0;
@@ -89,14 +111,31 @@ const ReportsList = () => {
         </Alert>
       )}
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2, flexWrap: 'wrap' }}>
         <TextField
           size="small"
           label="Buscar"
           value={filters.search ?? ''}
           onChange={(e) => updateFilters({ search: e.target.value || undefined })}
-          sx={{ flexGrow: 1 }}
+          sx={{ flexGrow: 1, minWidth: 200 }}
         />
+        {isAgency && (
+          <TextField
+            size="small"
+            select
+            label="Cliente"
+            value={filters.clientId ?? ''}
+            onChange={(e) => updateFilters({ clientId: e.target.value || undefined })}
+            sx={{ minWidth: 200 }}
+          >
+            <MenuItem value="">Todos</MenuItem>
+            {(clientsList?.items ?? []).map((c) => (
+              <MenuItem key={c.id} value={c.id}>
+                {c.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
         <TextField
           size="small"
           select

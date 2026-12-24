@@ -24,6 +24,12 @@ export const updateReport = async (id: string, payload: TUpdateReportPayload): P
   return data;
 };
 
-const reportsService = { listReports, createReport, getReport, updateReport };
+export const reprocessReport = async (id: string): Promise<TReportDetail> => {
+  const { data } = await apiAxiosInstance.post<TReportDetail>(`/reports/${id}/reprocess`);
+
+  return data;
+};
+
+const reportsService = { listReports, createReport, getReport, updateReport, reprocessReport };
 
 export default reportsService;

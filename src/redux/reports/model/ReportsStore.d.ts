@@ -4,6 +4,7 @@ type TReportsFilters = {
   triageStatus?: TTriageStatus;
   priority?: TReportPriority;
   search?: string;
+  clientId?: string;
 };
 
 type TReportsListPayload = {
@@ -22,7 +23,10 @@ type TReportsCreateState = TBaseReduxState<TReportDetail> & {
   createdReportId: string | null;
 };
 
-type TReportsDetailState = TBaseReduxState<TReportDetail>;
+type TReportsDetailState = TBaseReduxState<TReportDetail> & {
+  isReprocessing: boolean;
+  reprocessError: string | null;
+};
 
 type TReportsState = {
   list: TReportsListState;

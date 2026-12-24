@@ -50,7 +50,9 @@ const router = createBrowserRouter([
               { path: paths.adminClients, element: <Placeholder title="Clients" subtitle="Phase 5" /> },
               { path: paths.adminProjects, element: <Placeholder title="Projects" subtitle="Phase 5" /> },
               { path: paths.adminUsers, element: <Placeholder title="Users" subtitle="Phase 5" /> },
-              { path: paths.adminReports, element: <Placeholder title="Reports" subtitle="Phase 5" /> },
+              { path: paths.adminReports, element: <ReportsList /> },
+              { path: `${paths.adminReports}/create`, element: <ReportsCreate /> },
+              { path: `${paths.adminReports}/:reportId`, element: <ReportsDetail /> },
               { path: paths.adminTargets, element: <Placeholder title="External Targets" subtitle="Phase 6" /> }
             ]
           }

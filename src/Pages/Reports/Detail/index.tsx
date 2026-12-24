@@ -15,57 +15,59 @@ import {
 import { DateTime } from 'luxon';
 import { useNavigate, useParams } from 'react-router';
 
-import { detailAction } from '@/redux/reports/slice';
+import { useAuth } from '@/hooks/useAuth';
+import { detailAction, reprocessAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 
 import { useReportsBasePath } from '../shared';
 import { ClassificationChip, PriorityChip, StatusChip } from '../shared/Chip';
 
-const ReportItemCard = ({ item }: { item: TReportItem }) => {
-  return (
-    <Card variant="outlined" sx={{ mb: 2 }}>
-      <CardContent>
-        <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: 'center' }}>
-          <Chip size="small" label={item.type} color={item.type === 'BUG' ? 'warning' : 'primary'} />
-          <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-            {item.title}
-          </Typography>
-        </Stack>
-        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
-          {item.description}
+const REPROCESSABLE: TReportStatus[] = ['RECEIVED', 'CLASSIFYING', 'CLASSIFIED', 'SYNCING', 'FAILED'];
+
+const ReportItemCard = ({ item }: { item: TReportItem }) => (
+  <Card variant="outlined" sx={{ mb: 2 }}>
+    <CardContent>
+      <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: 'center' }}>
+        <Chip size="small" label={item.type} color={item.type === 'BUG' ? 'warning' : 'primary'} />
+        <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+          {item.title}
         </Typography>
-        {item.criteria && item.criteria.length > 0 && (
-          <Box sx={{ mt: 1 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-              Criterios de aceptación
-            </Typography>
-            <Box component="ul" sx={{ mt: 0.5, pl: 2 }}>
-              {item.criteria.map((c, i) => (
-                <li key={i}>
-                  <Typography variant="body2">{c}</Typography>
-                </li>
-              ))}
-            </Box>
+      </Stack>
+      <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
+        {item.description}
+      </Typography>
+      {item.criteria && item.criteria.length > 0 && (
+        <Box sx={{ mt: 1 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 'bold' }}>
+            Criterios de aceptación
+          </Typography>
+          <Box component="ul" sx={{ mt: 0.5, pl: 2 }}>
+            {item.criteria.map((c, i) => (
+              <li key={i}>
+                <Typography variant="body2">{c}</Typography>
+              </li>
+            ))}
           </Box>
-        )}
-        {item.externalUrl && (
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" href={item.externalUrl as unknown as string} target="_blank" rel="noopener noreferrer">
-              Ver en {item.externalProvider ?? 'externo'}
-            </Button>
-          </Box>
-        )}
-      </CardContent>
-    </Card>
-  );
-};
+        </Box>
+      )}
+      {item.externalUrl && (
+        <Box sx={{ mt: 1 }}>
+          <Button size="small" href={item.externalUrl} target="_blank" rel="noopener noreferrer">
+            Ver en {item.externalProvider ?? 'externo'}
+          </Button>
+        </Box>
+      )}
+    </CardContent>
+  </Card>
+);
 
 const ReportsDetail = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const basePath = useReportsBasePath();
+  const { user } = useAuth();
   const { reportId } = useParams<{ reportId: string }>();
-  const { data, isLoading, error } = useAppSelector((state) => state.reports.detail);
+  const { data, isLoading, error, isReprocessing, reprocessError } = useAppSelector((state) => state.reports.detail);
 
   useEffect(() => {
     if (reportId) {
@@ -96,14 +98,35 @@ const ReportsDetail = () => {
 
   if (!data) return null;
 
+  const canReprocess = user?.level === 'AGENCY' && user?.role === 'ADMIN' && REPROCESSABLE.includes(data.status);
+
+  const handleReprocess = () => {
+    if (reportId) {
+      dispatch(reprocessAction(reportId));
+    }
+  };
+
   return (
     <Box>
       <Stack direction="row" spacing={2} sx={{ mb: 3, alignItems: 'center' }}>
         <Button variant="outlined" onClick={() => navigate(basePath)}>
           ← Volver
         </Button>
-        <Typography variant="h4">{data.title}</Typography>
+        <Typography variant="h4" sx={{ flexGrow: 1 }}>
+          {data.title}
+        </Typography>
+        {canReprocess && (
+          <Button variant="contained" color="warning" onClick={handleReprocess} disabled={isReprocessing}>
+            {isReprocessing ? 'Reprocesando…' : 'Reprocesar'}
+          </Button>
+        )}
       </Stack>
+
+      {reprocessError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {reprocessError}
+        </Alert>
+      )}
 
       <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
         <StatusChip status={data.status} />
@@ -125,6 +148,7 @@ const ReportsDetail = () => {
           Enviado por {data.submittedBy?.email ?? 'desconocido'} ·{' '}
           {DateTime.fromISO(data.createdAt).toFormat('dd/LL/yyyy HH:mm')}
           {data.project && ` · ${data.project.name}`}
+          {` · Cliente: ${data.client.name}`}
         </Typography>
       </Box>
 
@@ -143,7 +167,7 @@ const ReportsDetail = () => {
 
       {data.lastError && (
         <Alert severity="error" sx={{ mt: 2 }}>
-          Último error: {data.lastError as unknown as string}
+          Último error: {data.lastError}
         </Alert>
       )}
     </Box>
