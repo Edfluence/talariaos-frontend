@@ -1,9 +1,8 @@
 import { all } from 'redux-saga/effects';
 
-import { watchLogin } from './auth/sagas';
+import { watchFetchProfile, watchLogin } from './auth/sagas';
 
-const rootSaga = function* () {
-  yield all([watchLogin()]);
+const rootSagas = function* () {
+  yield all([watchLogin(), watchFetchProfile()]);
 };
-
-export default rootSaga;
+export default rootSagas;

@@ -11,7 +11,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { setDispatch } from '@/core/storeInjector';
 import { tokenProvider } from '@/core/tokenProvider';
 import { persistor, store } from '@/redux/store';
-import { router } from '@/routes';
+import router from '@/routes';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';

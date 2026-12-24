@@ -7,6 +7,8 @@ const initialState: TAuthState = {
   accessToken: null,
   refreshToken: null,
   user: null,
+  client: null,
+  isProfileLoaded: false,
   isLoading: false,
   error: null,
   success: false
@@ -26,7 +28,8 @@ export const authSlice = createSlice({
         accessToken: action.payload.accessToken,
         refreshToken: action.payload.refreshToken,
         user: action.payload.user,
-        isAuthenticated: true
+        isAuthenticated: true,
+        isProfileLoaded: action.payload.user.level === 'AGENCY'
       };
     },
     refreshSuccessAction: (state: TAuthState, action: PayloadAction<TRefreshResponse>) => {
@@ -41,10 +44,32 @@ export const authSlice = createSlice({
     },
     logoutAction: (state: TAuthState) => {
       return { ...state, ...initialState };
+    },
+    fetchProfileAction: (state: TAuthState) => {
+      return { ...state, isProfileLoaded: false };
+    },
+    profileSuccessAction: (state: TAuthState, action: PayloadAction<TProfileResponse>) => {
+      return {
+        ...state,
+        client: action.payload.client ?? null,
+        isProfileLoaded: true
+      };
+    },
+    profileErrorAction: (state: TAuthState, action: PayloadAction<string>) => {
+      return { ...state, isProfileLoaded: true, error: action.payload };
     }
   }
 });
 
-export const { loginAction, loginSuccessAction, refreshSuccessAction, loginErrorAction, logoutAction } =
-  authSlice.actions;
+export const {
+  loginAction,
+  loginSuccessAction,
+  refreshSuccessAction,
+  loginErrorAction,
+  logoutAction,
+  fetchProfileAction,
+  profileSuccessAction,
+  profileErrorAction
+} = authSlice.actions;
+
 export default authSlice.reducer;
