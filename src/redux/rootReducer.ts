@@ -3,6 +3,7 @@ import { persistReducer } from 'redux-persist';
 import storage from 'redux-persist/es/storage';
 
 import authReducer from './auth/slice';
+import reportsReducer from './reports/slice';
 
 const version = 1;
 
@@ -10,7 +11,7 @@ const persistConfig = {
   key: 'root',
   storage,
   version,
-  blacklist: ['auth']
+  blacklist: ['auth', 'reports']
 };
 
 const authPersistConfig = {
@@ -21,7 +22,8 @@ const authPersistConfig = {
 };
 
 const rootReducer = combineReducers({
-  auth: persistReducer(authPersistConfig, authReducer)
+  auth: persistReducer(authPersistConfig, authReducer),
+  reports: reportsReducer
 });
 
 export default persistReducer(persistConfig, rootReducer);

@@ -12,7 +12,7 @@ const RoleBasedRedirect = () => {
 
   if (user.level === 'AGENCY') return <Navigate to="/admin" replace />;
   if (user.level === 'CLIENT' && clientSlug) return <Navigate to={`/c/${clientSlug}`} replace />;
-  if (user.level === 'END_USER' && clientSlug) return <Navigate to={`/c/${clientSlug}/portal`} replace />;
+  if (user.level === 'END_USER' && clientSlug) return <Navigate to={`/c/${clientSlug}/reports`} replace />;
 
   return <ErrorScreen message="No se pudo determinar tu contexto de cliente" />;
 };

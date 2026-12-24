@@ -1,8 +1,8 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
-import { AxiosError } from 'axios';
 import { call, put } from 'redux-saga/effects';
 
 import authService from '@/services/auth';
+import { extractError } from '@/utils/extractError';
 
 import {
   fetchProfileAction,
@@ -11,18 +11,6 @@ import {
   profileErrorAction,
   profileSuccessAction
 } from './slice';
-
-const extractError = (error: unknown): string => {
-  if (error instanceof AxiosError) {
-    const message = error.response?.data?.message;
-    if (Array.isArray(message)) return message.join('. ');
-    if (typeof message === 'string') return message;
-
-    return 'Error desconocido';
-  }
-
-  return 'Ocurrió un error inesperado';
-};
 
 export function* loginSaga(action: PayloadAction<TLoginPayload>) {
   try {

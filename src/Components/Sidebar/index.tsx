@@ -33,7 +33,7 @@ const getItems = (isAgency: boolean, isClient: boolean, isEndUser: boolean, slug
   }
 
   if (isEndUser && slug) {
-    return [{ label: 'Mis reportes', path: `/c/${slug}/portal`, icon: <AssignmentIcon /> }];
+    return [{ label: 'Mis reportes', path: `/c/${slug}/reports`, icon: <AssignmentIcon /> }];
   }
 
   return [];

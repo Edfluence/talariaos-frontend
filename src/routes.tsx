@@ -5,14 +5,15 @@ import ProtectedRoute from '@/Components/Guards/ProtectedRoute';
 import Placeholder from '@/Components/Placeholder';
 import AppShell from '@/Layouts/AppShell';
 import Guest from '@/Layouts/Guest';
-import { Login } from '@/Pages';
+import { Login, ReportsCreate, ReportsDetail, ReportsList } from '@/Pages';
 
+import ClientIndex from './Components/Guards/ClientIndex';
 import RequireAgency from './Components/Guards/RequireAgency';
 import RequireClientOrEndUser from './Components/Guards/RequireClientOrEndUser';
 import RequireClientSlugMatch from './Components/Guards/RequireClientSlugMatch';
 import RoleBasedRedirect from './Components/Guards/RoleBasedRedirect';
 
-const paths = {
+export const paths = {
   root: '/',
   login: '/login',
   admin: '/admin',
@@ -65,10 +66,12 @@ const router = createBrowserRouter([
               {
                 element: <AppShell />,
                 children: [
-                  { index: true, element: <Placeholder title="Dashboard" subtitle="Client overview — Phase 4" /> },
-                  { path: paths.client.reports, element: <Placeholder title="Reports" subtitle="Phase 4" /> },
+                  { index: true, element: <ClientIndex /> },
+                  { path: paths.client.reports, element: <ReportsList /> },
+                  { path: `${paths.client.reports}/create`, element: <ReportsCreate /> },
+                  { path: `${paths.client.reports}/:reportId`, element: <ReportsDetail /> },
                   { path: paths.client.triage, element: <Placeholder title="Triage" subtitle="Phase 5" /> },
-                  { path: paths.client.portal, element: <Placeholder title="Mis reportes" subtitle="Phase 4" /> }
+                  { path: paths.client.portal, element: <Navigate to="../reports" replace /> }
                 ]
               }
             ]
