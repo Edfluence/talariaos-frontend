@@ -9,6 +9,22 @@ type TClientsListState = TBaseReduxState<TPaginatedClients> & {
   pageSize: number;
 };
 
+type TClientsCreateState = TBaseReduxState<TClientDetail> & {
+  createdClientId: string | null;
+};
+
+type TClientsDetailState = TBaseReduxState<TClientDetail>;
+
+type TClientsUpdateState = TBaseReduxState<TClientDetail>;
+
+type TUpdateClientAction = {
+  id: string;
+  payload: TUpdateClientPayload;
+};
+
 type TClientsState = {
   list: TClientsListState;
+  create: TClientsCreateState;
+  detail: TClientsDetailState;
+  update: TClientsUpdateState;
 };

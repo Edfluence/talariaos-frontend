@@ -1,7 +1,7 @@
 import { all } from 'redux-saga/effects';
 
 import { watchFetchProfile, watchLogin } from './auth/sagas';
-import { watchListClients } from './clients/sagas';
+import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
 import { watchCreateReport, watchDetailReport, watchListReports, watchReprocessReport } from './reports/sagas';
 
 const rootSagas = function* () {
@@ -9,6 +9,9 @@ const rootSagas = function* () {
     watchLogin(),
     watchFetchProfile(),
     watchListClients(),
+    watchCreateClient(),
+    watchDetailClient(),
+    watchUpdateClient(),
     watchListReports(),
     watchCreateReport(),
     watchDetailReport(),
