@@ -4,6 +4,7 @@ import { watchFetchProfile, watchLogin } from './auth/sagas';
 import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
 import { watchCreateProject, watchDetailProject, watchListProjects, watchUpdateProject } from './projects/sagas';
 import { watchCreateReport, watchDetailReport, watchListReports, watchReprocessReport } from './reports/sagas';
+import { watchCreateUser, watchDetailUser, watchListUsers, watchUpdateUser } from './users/sagas';
 
 const rootSagas = function* () {
   yield all([
@@ -17,6 +18,10 @@ const rootSagas = function* () {
     watchCreateProject(),
     watchDetailProject(),
     watchUpdateProject(),
+    watchListUsers(),
+    watchCreateUser(),
+    watchDetailUser(),
+    watchUpdateUser(),
     watchListReports(),
     watchCreateReport(),
     watchDetailReport(),

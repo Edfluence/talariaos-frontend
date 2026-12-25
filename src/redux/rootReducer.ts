@@ -6,6 +6,7 @@ import authReducer from './auth/slice';
 import clientsReducer from './clients/slice';
 import projectsReducer from './projects/slice';
 import reportsReducer from './reports/slice';
+import usersReducer from './users/slice';
 
 const version = 1;
 
@@ -13,7 +14,7 @@ const persistConfig = {
   key: 'root',
   storage,
   version,
-  blacklist: ['auth', 'reports', 'clients', 'projects']
+  blacklist: ['auth', 'reports', 'clients', 'projects', 'users']
 };
 
 const authPersistConfig = {
@@ -27,7 +28,8 @@ const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   clients: clientsReducer,
   reports: reportsReducer,
-  projects: projectsReducer
+  projects: projectsReducer,
+  users: usersReducer
 });
 
 export default persistReducer(persistConfig, rootReducer);

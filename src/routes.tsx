@@ -7,6 +7,9 @@ import AppShell from '@/Layouts/AppShell';
 import Guest from '@/Layouts/Guest';
 import {
   Login,
+  UsersCreate,
+  UsersEdit,
+  UsersList,
   ReportsCreate,
   ReportsDetail,
   ReportsList,
@@ -64,7 +67,9 @@ const router = createBrowserRouter([
               { path: paths.adminProjects, element: <ProjectsList /> },
               { path: `${paths.adminProjects}/create`, element: <ProjectsCreate /> },
               { path: `${paths.adminProjects}/:projectId`, element: <ProjectsEdit /> },
-              { path: paths.adminUsers, element: <Placeholder title="Users" subtitle="Phase 5" /> },
+              { path: paths.adminUsers, element: <UsersList /> },
+              { path: `${paths.adminUsers}/create`, element: <UsersCreate /> },
+              { path: `${paths.adminUsers}/:userId`, element: <UsersEdit /> },
               { path: paths.adminReports, element: <ReportsList /> },
               { path: `${paths.adminReports}/create`, element: <ReportsCreate /> },
               { path: `${paths.adminReports}/:reportId`, element: <ReportsDetail /> },
