@@ -18,7 +18,8 @@ import {
   ClientsEdit,
   ProjectsCreate,
   ProjectsEdit,
-  ProjectsList
+  ProjectsList,
+  ExternalTargets
 } from '@/Pages';
 
 import ClientIndex from './Components/Guards/ClientIndex';
@@ -73,7 +74,7 @@ const router = createBrowserRouter([
               { path: paths.adminReports, element: <ReportsList /> },
               { path: `${paths.adminReports}/create`, element: <ReportsCreate /> },
               { path: `${paths.adminReports}/:reportId`, element: <ReportsDetail /> },
-              { path: paths.adminTargets, element: <Placeholder title="External Targets" subtitle="Phase 6" /> }
+              { path: paths.adminTargets, element: <ExternalTargets /> }
             ]
           }
         ]
