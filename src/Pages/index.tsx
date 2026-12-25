@@ -5,3 +5,6 @@ export { default as ReportsList } from './Reports/List';
 export { default as ClientsCreate } from './Clients/Create';
 export { default as ClientsEdit } from './Clients/Edit';
 export { default as ClientsList } from './Clients/List';
+export { default as ProjectsCreate } from './Projects/Create';
+export { default as ProjectsEdit } from './Projects/Edit';
+export { default as ProjectsList } from './Projects/List';

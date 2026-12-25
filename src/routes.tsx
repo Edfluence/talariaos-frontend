@@ -5,7 +5,18 @@ import ProtectedRoute from '@/Components/Guards/ProtectedRoute';
 import Placeholder from '@/Components/Placeholder';
 import AppShell from '@/Layouts/AppShell';
 import Guest from '@/Layouts/Guest';
-import { Login, ReportsCreate, ReportsDetail, ReportsList, ClientsList, ClientsCreate, ClientsEdit } from '@/Pages';
+import {
+  Login,
+  ReportsCreate,
+  ReportsDetail,
+  ReportsList,
+  ClientsList,
+  ClientsCreate,
+  ClientsEdit,
+  ProjectsCreate,
+  ProjectsEdit,
+  ProjectsList
+} from '@/Pages';
 
 import ClientIndex from './Components/Guards/ClientIndex';
 import RequireAgency from './Components/Guards/RequireAgency';
@@ -50,7 +61,9 @@ const router = createBrowserRouter([
               { path: paths.adminClients, element: <ClientsList /> },
               { path: `${paths.adminClients}/create`, element: <ClientsCreate /> },
               { path: `${paths.adminClients}/:clientId`, element: <ClientsEdit /> },
-              { path: paths.adminProjects, element: <Placeholder title="Projects" subtitle="Phase 5" /> },
+              { path: paths.adminProjects, element: <ProjectsList /> },
+              { path: `${paths.adminProjects}/create`, element: <ProjectsCreate /> },
+              { path: `${paths.adminProjects}/:projectId`, element: <ProjectsEdit /> },
               { path: paths.adminUsers, element: <Placeholder title="Users" subtitle="Phase 5" /> },
               { path: paths.adminReports, element: <ReportsList /> },
               { path: `${paths.adminReports}/create`, element: <ReportsCreate /> },
