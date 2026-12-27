@@ -32,4 +32,27 @@ type TReportsState = {
   list: TReportsListState;
   create: TReportsCreateState;
   detail: TReportsDetailState;
+  triage: TReportsTriageState;
+};
+
+type TTriageActionPayload = {
+  reportId: string;
+  action: 'approve' | 'reject';
+  reason?: string;
+};
+
+type TTriageSuccessPayload = {
+  reportId: string;
+  action: 'approve' | 'reject';
+};
+
+type TReportsTriageState = {
+  listData: TReportDetail[] | null;
+  listLoading: boolean;
+  listError: string | null;
+
+  actionLoading: boolean;
+  actionError: string | null;
+  actionSuccess: boolean;
+  lastAction: 'approve' | 'reject' | null;
 };

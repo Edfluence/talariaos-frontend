@@ -9,6 +9,7 @@ export { default as ProjectsList } from './Projects/List';
 export { default as ReportsCreate } from './Reports/Create';
 export { default as ReportsDetail } from './Reports/Detail';
 export { default as ReportsList } from './Reports/List';
+export { default as ReportsTriage } from './Reports/Triage';
 export { default as UsersCreate } from './Users/Create';
 export { default as UsersEdit } from './Users/Edit';
 export { default as UsersList } from './Users/List';

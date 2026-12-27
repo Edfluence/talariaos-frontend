@@ -10,11 +10,21 @@ import detailReducer, {
   reprocessErrorAction
 } from './detail/slice';
 import listReducer, { listAction, listErrorAction, listSuccessAction } from './list/slice';
+import triageReducer, {
+  triageAction,
+  triageErrorAction,
+  triageListAction,
+  triageListErrorAction,
+  triageListSuccessAction,
+  triageResetAction,
+  triageSuccessAction
+} from './triage/slice';
 
 export const reportsReducer = combineReducers({
   list: listReducer,
   create: createReducer,
-  detail: detailReducer
+  detail: detailReducer,
+  triage: triageReducer
 });
 
 export {
@@ -30,7 +40,14 @@ export {
   detailErrorAction,
   reprocessAction,
   reprocessSuccessAction,
-  reprocessErrorAction
+  reprocessErrorAction,
+  triageListAction,
+  triageListSuccessAction,
+  triageListErrorAction,
+  triageAction,
+  triageSuccessAction,
+  triageErrorAction,
+  triageResetAction
 };
 
 export default reportsReducer;

@@ -4,7 +4,14 @@ import { watchFetchProfile, watchLogin } from './auth/sagas';
 import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
 import { watchCreateTarget, watchDeleteTarget, watchListTargets, watchUpdateTarget } from './externalTargets/sagas';
 import { watchCreateProject, watchDetailProject, watchListProjects, watchUpdateProject } from './projects/sagas';
-import { watchCreateReport, watchDetailReport, watchListReports, watchReprocessReport } from './reports/sagas';
+import {
+  watchCreateReport,
+  watchDetailReport,
+  watchListReports,
+  watchReprocessReport,
+  watchTriageAction,
+  watchTriageList
+} from './reports/sagas';
 import { watchCreateUser, watchDetailUser, watchListUsers, watchUpdateUser } from './users/sagas';
 
 const rootSagas = function* () {
@@ -30,7 +37,9 @@ const rootSagas = function* () {
     watchListReports(),
     watchCreateReport(),
     watchDetailReport(),
-    watchReprocessReport()
+    watchReprocessReport(),
+    watchTriageList(),
+    watchTriageAction()
   ]);
 };
 

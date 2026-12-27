@@ -30,6 +30,12 @@ export const reprocessReport = async (id: string): Promise<TReportDetail> => {
   return data;
 };
 
-const reportsService = { listReports, createReport, getReport, updateReport, reprocessReport };
+export const triageReport = async (id: string, payload: TTriageReportPayload): Promise<TReportDetail> => {
+  const { data } = await apiAxiosInstance.patch<TReportDetail>(`/reports/${id}/triage`, payload);
+
+  return data;
+};
+
+const reportsService = { listReports, createReport, getReport, updateReport, reprocessReport, triageReport };
 
 export default reportsService;

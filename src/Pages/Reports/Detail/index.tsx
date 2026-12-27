@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   Alert,
@@ -16,11 +16,12 @@ import { DateTime } from 'luxon';
 import { useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
-import { detailAction, reprocessAction } from '@/redux/reports/slice';
+import { detailAction, reprocessAction, triageAction, triageResetAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 
 import { useReportsBasePath } from '../shared';
 import { ClassificationChip, PriorityChip, StatusChip } from '../shared/Chip';
+import TriageActionDialog from '../shared/TriageActionDialog';
 
 const REPROCESSABLE: TReportStatus[] = ['RECEIVED', 'CLASSIFYING', 'CLASSIFIED', 'SYNCING', 'FAILED'];
 
@@ -67,13 +68,26 @@ const ReportsDetail = () => {
   const basePath = useReportsBasePath();
   const { user } = useAuth();
   const { reportId } = useParams<{ reportId: string }>();
+  const [triageDialog, setTriageDialog] = useState<{
+    open: boolean;
+    mode: 'approve' | 'reject';
+  }>({ open: false, mode: 'approve' });
+
   const { data, isLoading, error, isReprocessing, reprocessError } = useAppSelector((state) => state.reports.detail);
+  const triage = useAppSelector((state) => state.reports.triage);
+  const triageDialogOpen = triageDialog.open && !triage.actionSuccess;
 
   useEffect(() => {
     if (reportId) {
       dispatch(detailAction(reportId));
     }
   }, [dispatch, reportId]);
+
+  useEffect(() => {
+    if (triage.actionSuccess && reportId) {
+      dispatch(detailAction(reportId));
+    }
+  }, [triage.actionSuccess, reportId, dispatch]);
 
   if (isLoading && !data) {
     return (
@@ -99,6 +113,7 @@ const ReportsDetail = () => {
   if (!data) return null;
 
   const canReprocess = user?.level === 'AGENCY' && user?.role === 'ADMIN' && REPROCESSABLE.includes(data.status);
+  const canTriage = user?.level === 'CLIENT' && data.triageStatus === 'PENDING_CLIENT';
 
   const handleReprocess = () => {
     if (reportId) {
@@ -115,6 +130,30 @@ const ReportsDetail = () => {
         <Typography variant="h4" sx={{ flexGrow: 1 }}>
           {data.title}
         </Typography>
+        {canTriage && (
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="contained"
+              color="success"
+              onClick={() => {
+                dispatch(triageResetAction());
+                setTriageDialog({ open: true, mode: 'approve' });
+              }}
+            >
+              Aprobar
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={() => {
+                dispatch(triageResetAction());
+                setTriageDialog({ open: true, mode: 'reject' });
+              }}
+            >
+              Rechazar
+            </Button>
+          </Stack>
+        )}
         {canReprocess && (
           <Button variant="contained" color="warning" onClick={handleReprocess} disabled={isReprocessing}>
             {isReprocessing ? 'Reprocesando…' : 'Reprocesar'}
@@ -170,6 +209,28 @@ const ReportsDetail = () => {
           Último error: {data.lastError}
         </Alert>
       )}
+
+      <TriageActionDialog
+        open={triageDialogOpen}
+        mode={triageDialog.mode}
+        report={data}
+        isLoading={triage.actionLoading}
+        error={triage.actionError}
+        onClose={() => {
+          setTriageDialog({ open: false, mode: 'approve' });
+          dispatch(triageResetAction());
+        }}
+        onConfirm={(reason) => {
+          if (!reportId) return;
+          dispatch(
+            triageAction({
+              reportId,
+              action: triageDialog.mode,
+              reason
+            })
+          );
+        }}
+      />
     </Box>
   );
 };

@@ -12,3 +12,9 @@ export type DETAIL_REPORT = typeof DETAIL_REPORT;
 
 export const REPROCESS_REPORT = `${REPORTS}/reprocessAction`;
 export type REPROCESS_REPORT = typeof REPROCESS_REPORT;
+
+export const LIST_TRIAGE = `${REPORTS}/triageListAction`;
+export type LIST_TRIAGE = typeof LIST_TRIAGE;
+
+export const TRIAGE_REPORT = `${REPORTS}/triageAction`;
+export type TRIAGE_REPORT = typeof TRIAGE_REPORT;

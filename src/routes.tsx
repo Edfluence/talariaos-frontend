@@ -19,11 +19,13 @@ import {
   ProjectsCreate,
   ProjectsEdit,
   ProjectsList,
-  ExternalTargets
+  ExternalTargets,
+  ReportsTriage
 } from '@/Pages';
 
 import ClientIndex from './Components/Guards/ClientIndex';
 import RequireAgency from './Components/Guards/RequireAgency';
+import RequireClient from './Components/Guards/RequireClient';
 import RequireClientOrEndUser from './Components/Guards/RequireClientOrEndUser';
 import RequireClientSlugMatch from './Components/Guards/RequireClientSlugMatch';
 import RoleBasedRedirect from './Components/Guards/RoleBasedRedirect';
@@ -93,7 +95,10 @@ const router = createBrowserRouter([
                   { path: paths.client.reports, element: <ReportsList /> },
                   { path: `${paths.client.reports}/create`, element: <ReportsCreate /> },
                   { path: `${paths.client.reports}/:reportId`, element: <ReportsDetail /> },
-                  { path: paths.client.triage, element: <Placeholder title="Triage" subtitle="Phase 5" /> },
+                  {
+                    element: <RequireClient />,
+                    children: [{ path: paths.client.triage, element: <ReportsTriage /> }]
+                  },
                   { path: paths.client.portal, element: <Navigate to="../reports" replace /> }
                 ]
               }

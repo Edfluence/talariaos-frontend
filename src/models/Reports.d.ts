@@ -4,6 +4,7 @@ type TCreateReportPayload = import('./api').CreateReportDto;
 type TUpdateReportPayload = import('./api').UpdateReportDto;
 type TPaginatedReports = import('./api').PaginatedReportsDto;
 type TPaginationMeta = import('./api').PaginationMetaDto;
+type TTriageReportPayload = import('./api').TriageReportDto;
 
 type TReportStatus = TReportDetail['status'];
 type TReportClassification = NonNullable<TReportDetail['classification']>;
