@@ -1,16 +1,20 @@
 import { Navigate } from 'react-router';
 
-import Placeholder from '@/Components/Placeholder';
 import { useAuth } from '@/hooks/useAuth';
+import { ClientsDashboard } from '@/Pages';
 
 const ClientIndex = () => {
-  const { isEndUser, clientSlug } = useAuth();
+  const { isEndUser, isClient, clientSlug } = useAuth();
 
   if (isEndUser && clientSlug) {
     return <Navigate to={`/c/${clientSlug}/reports`} replace />;
   }
 
-  return <Placeholder title="Dashboard" subtitle="Client overview — Phase 4" />;
+  if (isClient) {
+    return <ClientsDashboard />;
+  }
+
+  return <Navigate to="/" replace />;
 };
 
 export default ClientIndex;

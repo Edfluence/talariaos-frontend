@@ -2,6 +2,7 @@ import { all } from 'redux-saga/effects';
 
 import { watchFetchProfile, watchLogin } from './auth/sagas';
 import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
+import { watchFetchDashboard } from './dashboard/sagas';
 import { watchCreateTarget, watchDeleteTarget, watchListTargets, watchUpdateTarget } from './externalTargets/sagas';
 import { watchCreateProject, watchDetailProject, watchListProjects, watchUpdateProject } from './projects/sagas';
 import {
@@ -39,7 +40,8 @@ const rootSagas = function* () {
     watchDetailReport(),
     watchReprocessReport(),
     watchTriageList(),
-    watchTriageAction()
+    watchTriageAction(),
+    watchFetchDashboard()
   ]);
 };
 

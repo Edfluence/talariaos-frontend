@@ -1,6 +1,7 @@
 export { default as ClientsCreate } from './Clients/Create';
 export { default as ClientsEdit } from './Clients/Edit';
 export { default as ClientsList } from './Clients/List';
+export { default as ClientsDashboard } from './Clients/Dashboard';
 export { default as ExternalTargets } from './ExternalTargets';
 export { default as Login } from './Login';
 export { default as ProjectsCreate } from './Projects/Create';
