@@ -19,8 +19,15 @@ type TReportsListState = TBaseReduxState<TPaginatedReports> & {
   filters: TReportsFilters;
 };
 
+type TCreateReportActionPayload = {
+  payload: TCreateReportPayload;
+  files?: File[];
+};
+
 type TReportsCreateState = TBaseReduxState<TReportDetail> & {
   createdReportId: string | null;
+  isUploadingFiles: boolean;
+  filesUploadError: string | null;
 };
 
 type TReportsDetailState = TBaseReduxState<TReportDetail> & {

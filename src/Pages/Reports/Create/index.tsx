@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useFormik } from 'formik';
@@ -10,7 +10,8 @@ import { createAction, createResetAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { createReportSchema, type TCreateReportForm } from '@/schemas/reports';
 
-import { useReportsBasePath } from '../shared';
+import FileDropzone from '../shared/FileDropzone';
+import { useReportsBasePath } from '../shared/shared';
 
 const ReportsCreate = () => {
   const dispatch = useAppDispatch();
@@ -18,9 +19,13 @@ const ReportsCreate = () => {
   const basePath = useReportsBasePath();
   const { isAgency } = useAuth();
 
-  const { isLoading, error, success, createdReportId } = useAppSelector((state) => state.reports.create);
+  const { isLoading, error, success, createdReportId, isUploadingFiles, filesUploadError } = useAppSelector(
+    (state) => state.reports.create
+  );
   const clientsList = useAppSelector((state) => state.clients.list.data);
   const clientsLoaded = useAppSelector((state) => state.clients.list.success);
+
+  const [files, setFiles] = useState<File[]>([]);
 
   useEffect(() => {
     if (isAgency && !clientsLoaded) {
@@ -36,9 +41,13 @@ const ReportsCreate = () => {
 
   useEffect(() => {
     if (success && createdReportId) {
+      if (filesUploadError) {
+        // Non-blocking alert — user will see the warning on the detail page
+        // (via the lastError field or the attachments empty state).
+      }
       navigate(`${basePath}/${createdReportId}`, { replace: true });
     }
-  }, [success, createdReportId, navigate, basePath]);
+  }, [success, createdReportId, filesUploadError, navigate, basePath]);
 
   const schema = useMemo(() => createReportSchema(isAgency), [isAgency]);
 
@@ -48,14 +57,19 @@ const ReportsCreate = () => {
     onSubmit: (values) => {
       dispatch(
         createAction({
-          title: values.title,
-          description: values.description,
-          ...(values.priority ? { priority: values.priority as TReportPriority } : {}),
-          ...(isAgency ? { clientId: values.clientId } : {})
+          payload: {
+            title: values.title,
+            description: values.description,
+            ...(values.priority ? { priority: values.priority as TReportPriority } : {}),
+            ...(isAgency ? { clientId: values.clientId } : {})
+          },
+          files
         })
       );
     }
   });
+
+  const isSubmitting = isLoading || isUploadingFiles;
 
   return (
     <Box>
@@ -86,7 +100,7 @@ const ReportsCreate = () => {
               onBlur={formik.handleBlur}
               error={formik.touched.clientId && Boolean(formik.errors.clientId)}
               helperText={formik.touched.clientId && formik.errors.clientId}
-              disabled={isLoading}
+              disabled={isSubmitting}
             >
               <MenuItem value="">
                 <em>Seleccioná un cliente</em>
@@ -108,7 +122,7 @@ const ReportsCreate = () => {
             onBlur={formik.handleBlur}
             error={formik.touched.title && Boolean(formik.errors.title)}
             helperText={formik.touched.title && formik.errors.title}
-            disabled={isLoading}
+            disabled={isSubmitting}
           />
           <TextField
             fullWidth
@@ -122,7 +136,7 @@ const ReportsCreate = () => {
             onBlur={formik.handleBlur}
             error={formik.touched.description && Boolean(formik.errors.description)}
             helperText={formik.touched.description && formik.errors.description}
-            disabled={isLoading}
+            disabled={isSubmitting}
           />
           <TextField
             select
@@ -132,7 +146,7 @@ const ReportsCreate = () => {
             label="Prioridad (opcional)"
             value={formik.values.priority}
             onChange={formik.handleChange}
-            disabled={isLoading}
+            disabled={isSubmitting}
             sx={{ maxWidth: 240 }}
           >
             <MenuItem value="">Sin especificar</MenuItem>
@@ -142,12 +156,24 @@ const ReportsCreate = () => {
             <MenuItem value="LOW">LOW</MenuItem>
           </TextField>
 
+          <Box>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Adjuntos (opcional)
+            </Typography>
+            <FileDropzone
+              files={files}
+              onChange={setFiles}
+              disabled={isSubmitting}
+              helperText="Podés adjuntar screenshots del bug o documentos de referencia."
+            />
+          </Box>
+
           <Stack direction="row" spacing={2} sx={{ pt: 1 }}>
-            <Button variant="outlined" onClick={() => navigate(basePath)} disabled={isLoading}>
+            <Button variant="outlined" onClick={() => navigate(basePath)} disabled={isSubmitting}>
               Cancelar
             </Button>
-            <Button type="submit" variant="contained" disabled={isLoading}>
-              {isLoading ? 'Creando…' : 'Crear reporte'}
+            <Button type="submit" variant="contained" disabled={isSubmitting}>
+              {isUploadingFiles ? 'Subiendo adjuntos…' : isLoading ? 'Creando…' : 'Crear reporte'}
             </Button>
           </Stack>
         </Stack>

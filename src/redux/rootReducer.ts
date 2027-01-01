@@ -2,6 +2,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { persistReducer } from 'redux-persist';
 import storage from 'redux-persist/es/storage';
 
+import attachmentsReducer from './attachments/slice';
 import authReducer from './auth/slice';
 import clientsReducer from './clients/slice';
 import dashboardReducer from './dashboard/slice';
@@ -16,7 +17,7 @@ const persistConfig = {
   key: 'root',
   storage,
   version,
-  blacklist: ['auth', 'reports', 'clients', 'projects', 'users', 'externalTargets', 'dashboard']
+  blacklist: ['auth', 'reports', 'clients', 'projects', 'users', 'externalTargets', 'dashboard', 'attachments']
 };
 
 const authPersistConfig = {
@@ -28,6 +29,7 @@ const authPersistConfig = {
 
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
+  attachments: attachmentsReducer,
   clients: clientsReducer,
   dashboard: dashboardReducer,
   externalTargets: externalTargetsReducer,

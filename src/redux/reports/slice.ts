@@ -1,6 +1,13 @@
 import { combineReducers } from '@reduxjs/toolkit';
 
-import createReducer, { createAction, createErrorAction, createResetAction, createSuccessAction } from './create/slice';
+import createReducer, {
+  createAction,
+  createErrorAction,
+  createResetAction,
+  createSuccessAction,
+  filesUploadSuccessAction,
+  filesUploadErrorAction
+} from './create/slice';
 import detailReducer, {
   detailAction,
   detailErrorAction,
@@ -35,6 +42,8 @@ export {
   createSuccessAction,
   createErrorAction,
   createResetAction,
+  filesUploadSuccessAction,
+  filesUploadErrorAction,
   detailAction,
   detailSuccessAction,
   detailErrorAction,

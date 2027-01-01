@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import DeleteIcon from '@mui/icons-material/Delete';
+import DescriptionIcon from '@mui/icons-material/Description';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import {
   Alert,
   Box,
@@ -8,22 +11,37 @@ import {
   CardContent,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
+  IconButton,
   Stack,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { DateTime } from 'luxon';
 import { useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
+import {
+  deleteAttachmentAction,
+  deleteAttachmentResetAction,
+  listAttachmentsAction,
+  uploadAttachmentsAction
+} from '@/redux/attachments/slice';
 import { detailAction, reprocessAction, triageAction, triageResetAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
+import { formatBytes } from '@/utils/format';
 
-import { useReportsBasePath } from '../shared';
 import { ClassificationChip, PriorityChip, StatusChip } from '../shared/Chip';
+import FileDropzone from '../shared/FileDropzone';
+import { useReportsBasePath } from '../shared/shared';
 import TriageActionDialog from '../shared/TriageActionDialog';
 
 const REPROCESSABLE: TReportStatus[] = ['RECEIVED', 'CLASSIFYING', 'CLASSIFIED', 'SYNCING', 'FAILED'];
+const IMMUTABLE: TReportStatus[] = ['SYNCED', 'CLOSED'];
 
 const ReportItemCard = ({ item }: { item: TReportItem }) => (
   <Card variant="outlined" sx={{ mb: 2 }}>
@@ -62,25 +80,128 @@ const ReportItemCard = ({ item }: { item: TReportItem }) => (
   </Card>
 );
 
+const AttachmentCard = ({
+  attachment,
+  onDelete,
+  disabled = false
+}: {
+  attachment: TAttachment;
+  onDelete: () => void;
+  disabled?: boolean;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+  const isImage = attachment.mimeType.startsWith('image/');
+  const isPdf = attachment.mimeType === 'application/pdf';
+
+  return (
+    <>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          p: 1.5,
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: 1,
+          bgcolor: 'background.paper'
+        }}
+      >
+        {isImage ? (
+          <Box
+            component="img"
+            src={attachment.url}
+            alt={attachment.originalName}
+            onClick={() => setExpanded(true)}
+            sx={{
+              width: 64,
+              height: 64,
+              objectFit: 'cover',
+              borderRadius: 1,
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          />
+        ) : (
+          <Box
+            sx={{
+              width: 64,
+              height: 64,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: 'action.hover',
+              borderRadius: 1,
+              flexShrink: 0
+            }}
+          >
+            <DescriptionIcon color="action" />
+          </Box>
+        )}
+
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="body2" sx={{ fontWeight: 'medium' }} noWrap title={attachment.originalName}>
+            {attachment.originalName}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {formatBytes(attachment.sizeBytes)} · {isPdf ? 'PDF' : isImage ? 'Imagen' : attachment.mimeType}
+          </Typography>
+        </Box>
+
+        <Button size="small" href={attachment.url} target="_blank" rel="noopener noreferrer">
+          Abrir
+        </Button>
+
+        <Tooltip title="Eliminar">
+          <span>
+            <IconButton size="small" color="error" onClick={onDelete} disabled={disabled}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Box>
+
+      {isImage && (
+        <Dialog open={expanded} onClose={() => setExpanded(false)} maxWidth="lg">
+          <DialogContent>
+            <Box component="img" src={attachment.url} alt={attachment.originalName} sx={{ maxWidth: '100%' }} />
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
 const ReportsDetail = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const basePath = useReportsBasePath();
   const { user } = useAuth();
   const { reportId } = useParams<{ reportId: string }>();
+
+  const { data, isLoading, error, isReprocessing, reprocessError } = useAppSelector((state) => state.reports.detail);
+  const triage = useAppSelector((state) => state.reports.triage);
+  const attachmentsList = useAppSelector((state) => state.attachments.list);
+  const attachmentsUpload = useAppSelector((state) => state.attachments.upload);
+  const attachmentsDelete = useAppSelector((state) => state.attachments.delete);
+
   const [triageDialog, setTriageDialog] = useState<{
     open: boolean;
     mode: 'approve' | 'reject';
   }>({ open: false, mode: 'approve' });
-
-  const { data, isLoading, error, isReprocessing, reprocessError } = useAppSelector((state) => state.reports.detail);
-  const triage = useAppSelector((state) => state.reports.triage);
   const triageDialogOpen = triageDialog.open && !triage.actionSuccess;
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    attachment: TAttachment | null;
+  }>({ open: false, attachment: null });
+  const deleteDialogOpen = deleteDialog.open && !attachmentsDelete.success;
+  const [pendingUploadFiles, setPendingUploadFiles] = useState<File[]>([]);
+  const uploadFiles = attachmentsUpload.success ? [] : pendingUploadFiles;
 
   useEffect(() => {
-    if (reportId) {
-      dispatch(detailAction(reportId));
-    }
+    if (!reportId) return;
+    dispatch(detailAction(reportId));
+    dispatch(listAttachmentsAction({ reportId }));
   }, [dispatch, reportId]);
 
   useEffect(() => {
@@ -88,6 +209,18 @@ const ReportsDetail = () => {
       dispatch(detailAction(reportId));
     }
   }, [triage.actionSuccess, reportId, dispatch]);
+
+  useEffect(() => {
+    if (attachmentsUpload.success && reportId) {
+      dispatch(listAttachmentsAction({ reportId }));
+    }
+  }, [attachmentsUpload.success, reportId, dispatch]);
+
+  useEffect(() => {
+    if (attachmentsDelete.success && reportId) {
+      dispatch(listAttachmentsAction({ reportId }));
+    }
+  }, [attachmentsDelete.success, reportId, dispatch]);
 
   if (isLoading && !data) {
     return (
@@ -114,11 +247,26 @@ const ReportsDetail = () => {
 
   const canReprocess = user?.level === 'AGENCY' && user?.role === 'ADMIN' && REPROCESSABLE.includes(data.status);
   const canTriage = user?.level === 'CLIENT' && data.triageStatus === 'PENDING_CLIENT';
+  const isMutable = !IMMUTABLE.includes(data.status);
+  const attachments = attachmentsList.data ?? [];
 
   const handleReprocess = () => {
-    if (reportId) {
-      dispatch(reprocessAction(reportId));
-    }
+    if (reportId) dispatch(reprocessAction(reportId));
+  };
+
+  const handleUpload = () => {
+    if (!reportId || uploadFiles.length === 0) return;
+    dispatch(uploadAttachmentsAction({ reportId, files: uploadFiles }));
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!reportId || !deleteDialog.attachment) return;
+    dispatch(
+      deleteAttachmentAction({
+        reportId,
+        attachmentId: deleteDialog.attachment.id
+      })
+    );
   };
 
   return (
@@ -193,6 +341,84 @@ const ReportsDetail = () => {
 
       <Divider sx={{ mb: 3 }} />
 
+      <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography variant="h6">Adjuntos ({attachments.length})</Typography>
+        {attachmentsList.isLoading && <CircularProgress size={18} />}
+        <Tooltip title="Refrescar URLs (expiran cada 15 min)">
+          <span>
+            <IconButton
+              size="small"
+              onClick={() => reportId && dispatch(listAttachmentsAction({ reportId }))}
+              disabled={attachmentsList.isLoading}
+            >
+              <RefreshIcon fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Stack>
+
+      {attachmentsList.error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {attachmentsList.error}
+        </Alert>
+      )}
+
+      {attachments.length === 0 && !attachmentsList.isLoading && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Este reporte no tiene adjuntos.
+        </Alert>
+      )}
+
+      {attachments.length > 0 && (
+        <Stack spacing={1} sx={{ mb: 3 }}>
+          {attachments.map((a) => (
+            <AttachmentCard
+              key={a.id}
+              attachment={a}
+              disabled={!isMutable}
+              onDelete={() => {
+                dispatch(deleteAttachmentResetAction());
+                setDeleteDialog({ open: true, attachment: a });
+              }}
+            />
+          ))}
+        </Stack>
+      )}
+
+      {isMutable && (
+        <Box sx={{ mb: 4 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>
+            Agregar adjuntos
+          </Typography>
+          <FileDropzone
+            files={pendingUploadFiles}
+            onChange={setPendingUploadFiles}
+            disabled={attachmentsUpload.isUploading}
+            helperText="Los adjuntos nuevos se suman a los existentes."
+          />
+          {attachmentsUpload.error && (
+            <Alert severity="error" sx={{ mt: 1 }}>
+              {attachmentsUpload.error}
+            </Alert>
+          )}
+          {uploadFiles.length > 0 && (
+            <Button variant="contained" sx={{ mt: 2 }} onClick={handleUpload} disabled={attachmentsUpload.isUploading}>
+              {attachmentsUpload.isUploading
+                ? 'Subiendo…'
+                : `Subir ${uploadFiles.length} archivo${uploadFiles.length === 1 ? '' : 's'}`}
+            </Button>
+          )}
+        </Box>
+      )}
+
+      {!isMutable && attachments.length === 0 && (
+        <Alert severity="info" sx={{ mb: 4 }}>
+          Este reporte está en estado <strong>{data.status}</strong> y ya no acepta nuevos adjuntos.
+        </Alert>
+      )}
+
+      <Divider sx={{ mb: 3 }} />
+
       {data.items.length > 0 && (
         <>
           <Typography variant="h6" gutterBottom>
@@ -231,6 +457,47 @@ const ReportsDetail = () => {
           );
         }}
       />
+
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => {
+          setDeleteDialog({ open: false, attachment: null });
+          dispatch(deleteAttachmentResetAction());
+        }}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>¿Eliminar adjunto?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            Se va a eliminar <strong>{deleteDialog.attachment?.originalName}</strong>. Esta acción no se puede deshacer.
+          </Typography>
+          {attachmentsDelete.error && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {attachmentsDelete.error}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => {
+              setDeleteDialog({ open: false, attachment: null });
+              dispatch(deleteAttachmentResetAction());
+            }}
+            disabled={attachmentsDelete.isDeleting}
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleDeleteConfirm}
+            color="error"
+            variant="contained"
+            disabled={attachmentsDelete.isDeleting}
+          >
+            {attachmentsDelete.isDeleting ? 'Eliminando…' : 'Eliminar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

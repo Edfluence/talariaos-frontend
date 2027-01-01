@@ -10,8 +10,8 @@ import { listAction as listClientsAction } from '@/redux/clients/slice';
 import { listAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 
-import { useReportsBasePath } from '../shared';
 import { ClassificationChip, PriorityChip, StatusChip } from '../shared/Chip';
+import { useReportsBasePath } from '../shared/shared';
 
 const STATUS_OPTIONS: TReportStatus[] = [
   'PENDING_TRIAGE',
