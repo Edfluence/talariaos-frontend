@@ -12,6 +12,7 @@ import { setDispatch } from '@/core/storeInjector';
 import { tokenProvider } from '@/core/tokenProvider';
 import { persistor, store } from '@/redux/store';
 import router from '@/routes';
+import AppThemeProvider from '@/theme/AppThemeProvider';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -31,7 +32,9 @@ createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <LocalizationProvider dateAdapter={AdapterLuxon}>
-          <RouterProvider router={router} />
+          <AppThemeProvider>
+            <RouterProvider router={router} />
+          </AppThemeProvider>
         </LocalizationProvider>
       </PersistGate>
     </Provider>

@@ -16,13 +16,15 @@ import {
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useBranding } from '@/hooks/useBranding';
 import { logoutAction } from '@/redux/auth/slice';
 import { useAppDispatch } from '@/redux/store';
 
 export const Header = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { user, client } = useAuth();
+  const { user, client, isAgency } = useAuth();
+  const branding = useBranding();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleOpenMenu = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
@@ -34,17 +36,25 @@ export const Header = () => {
     navigate('/login', { replace: true });
   };
 
+  const companyName = isAgency ? 'TalariaOS' : branding?.companyName || client?.name || 'TalariaOS';
+  const logoUrl = isAgency ? null : (branding?.logoUrl ?? null);
+
   return (
     <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
       <Toolbar>
-        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-          TalariaOS
-          {client && (
-            <Typography component="span" variant="body2" sx={{ ml: 1, opacity: 0.75 }}>
-              · {client.name}
-            </Typography>
+        <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+          {logoUrl && (
+            <Box
+              component="img"
+              src={logoUrl}
+              alt={companyName}
+              sx={{ height: 32, maxWidth: 140, objectFit: 'contain' }}
+            />
           )}
-        </Typography>
+          <Typography variant="h6" component="div" noWrap>
+            {companyName}
+          </Typography>
+        </Box>
 
         {user && (
           <>

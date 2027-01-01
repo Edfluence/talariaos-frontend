@@ -5,10 +5,11 @@ import FeedbackIcon from '@mui/icons-material/Feedback';
 import FolderIcon from '@mui/icons-material/Folder';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar } from '@mui/material';
+import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useBranding } from '@/hooks/useBranding';
 
 export const SIDEBAR_WIDTH = 240;
 
@@ -43,7 +44,10 @@ const Sidebar = () => {
   const { isAgency, isClient, isEndUser, clientSlug } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const branding = useBranding();
   const items = getItems(isAgency, isClient, isEndUser, clientSlug);
+
+  const showBrand = !isAgency && !!(branding?.logoUrl || branding?.companyName);
 
   return (
     <Drawer
@@ -51,13 +55,26 @@ const Sidebar = () => {
       sx={{
         width: SIDEBAR_WIDTH,
         flexShrink: 0,
-        '& .MuiDrawer-paper': {
-          width: SIDEBAR_WIDTH,
-          boxSizing: 'border-box'
-        }
+        '& .MuiDrawer-paper': { width: SIDEBAR_WIDTH, boxSizing: 'border-box' }
       }}
     >
       <Toolbar />
+      {showBrand && (
+        <Box sx={{ px: 2, pt: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 44 }}>
+          {branding?.logoUrl ? (
+            <Box
+              component="img"
+              src={branding.logoUrl}
+              alt={branding.companyName ?? 'Logo'}
+              sx={{ height: 28, maxWidth: 140, objectFit: 'contain' }}
+            />
+          ) : (
+            <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }} noWrap>
+              {branding?.companyName}
+            </Typography>
+          )}
+        </Box>
+      )}
       <Box sx={{ overflow: 'auto', mt: 1 }}>
         <List>
           {items.map((item) => {

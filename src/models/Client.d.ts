@@ -3,6 +3,7 @@ type TClientDetail = import('./api').ClientDetailDto;
 type TPaginatedClients = import('./api').PaginatedClientsDto;
 type TCreateClientPayload = import('./api').CreateClientDto;
 type TUpdateClientPayload = import('./api').UpdateClientDto;
+type TPublicClient = import('./api').PublicClientDto;
 
 type TClientStatus = TClientDetail['status'];
 type TTriageMode = TClientDetail['triageMode'];
