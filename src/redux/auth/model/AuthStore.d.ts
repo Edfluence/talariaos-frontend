@@ -9,3 +9,14 @@ type TLoginPayload = {
   email: string;
   password: string;
 };
+
+type TAuthMagicLinkState = {
+  requestLoading: boolean;
+  requestError: string | null;
+  requestSuccess: boolean;
+  consumeLoading: boolean;
+  consumeError: string | null;
+  consumeSuccess: boolean;
+};
+
+type TMagicLinkConsumePayload = { token: string };

@@ -21,3 +21,6 @@ type TLoginPayload = {
   email: string;
   password: string;
 };
+
+type TMagicLinkRequestPayload = { email: string };
+type TMagicLinkRequestResponse = { message: string };

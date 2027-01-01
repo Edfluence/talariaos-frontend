@@ -1,7 +1,7 @@
 import { all } from 'redux-saga/effects';
 
 import { watchDeleteAttachment, watchListAttachments, watchUploadAttachments } from './attachments/sagas';
-import { watchFetchProfile, watchLogin } from './auth/sagas';
+import { watchFetchProfile, watchLogin, watchMagicLinkConsume, watchMagicLinkRequest } from './auth/sagas';
 import { watchFetchBranding } from './branding/sagas';
 import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
 import { watchFetchAdminDashboard, watchFetchDashboard } from './dashboard/sagas';
@@ -21,6 +21,8 @@ const rootSagas = function* () {
   yield all([
     watchLogin(),
     watchFetchProfile(),
+    watchMagicLinkRequest(),
+    watchMagicLinkConsume(),
     watchFetchBranding(),
     watchListClients(),
     watchCreateClient(),

@@ -7,6 +7,8 @@ import Guest from '@/Layouts/Guest';
 import {
   AdminDashboard,
   Login,
+  MagicLinkRequest,
+  MagicLinkConsume,
   UsersCreate,
   UsersEdit,
   UsersList,
@@ -33,6 +35,8 @@ import RoleBasedRedirect from './Components/Guards/RoleBasedRedirect';
 export const paths = {
   root: '/',
   login: '/login',
+  magicLinkRequest: '/auth/magic-link',
+  magicLinkConsume: '/auth/magic-link/consume',
   admin: '/admin',
   adminClients: '/admin/clients',
   adminProjects: '/admin/projects',
@@ -51,7 +55,16 @@ export const paths = {
 const router = createBrowserRouter([
   {
     element: <GuestRoute />,
-    children: [{ element: <Guest />, children: [{ path: paths.login, element: <Login /> }] }]
+    children: [
+      {
+        element: <Guest />,
+        children: [
+          { path: paths.login, element: <Login /> },
+          { path: paths.magicLinkRequest, element: <MagicLinkRequest /> },
+          { path: paths.magicLinkConsume, element: <MagicLinkConsume /> }
+        ]
+      }
+    ]
   },
   {
     element: <ProtectedRoute />,

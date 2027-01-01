@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Container, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useFormik } from 'formik';
 import { useNavigate } from 'react-router';
 
@@ -77,6 +77,14 @@ const Login = () => {
               />
               <Button type="submit" variant="contained" fullWidth disabled={isLoading} sx={{ mt: 1 }}>
                 {isLoading ? 'Iniciando sesión…' : 'Iniciar sesión'}
+              </Button>
+              <Divider sx={{ my: 1 }}>
+                <Typography variant="caption" color="text.secondary">
+                  o
+                </Typography>
+              </Divider>
+              <Button variant="outlined" fullWidth onClick={() => navigate('/auth/magic-link')}>
+                Acceder con magic link
               </Button>
             </Stack>
           </Box>

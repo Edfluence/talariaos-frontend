@@ -13,3 +13,9 @@ export const loginSchema = yup.object({
 });
 
 export type TLoginFormValues = yup.InferType<typeof loginSchema>;
+
+export const magicLinkRequestSchema = yup.object({
+  email: emailField
+});
+
+export type TMagicLinkRequestForm = yup.InferType<typeof magicLinkRequestSchema>;

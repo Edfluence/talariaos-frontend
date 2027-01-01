@@ -22,6 +22,22 @@ export const getMe = async (): Promise<TProfileResponse> => {
   return data;
 };
 
-const authService = { login, refresh, getMe };
+export const requestMagicLink = async (email: string): Promise<TMagicLinkRequestResponse> => {
+  const { data } = await apiAxiosInstance.post<TMagicLinkRequestResponse>('/auth/magic-link/request', {
+    email
+  });
+
+  return data;
+};
+
+export const consumeMagicLink = async (token: string): Promise<TLoginResponse> => {
+  const { data } = await apiAxiosInstance.get<TLoginResponse>('/auth/magic-link/consume', {
+    params: { token }
+  });
+
+  return data;
+};
+
+const authService = { login, refresh, getMe, requestMagicLink, consumeMagicLink };
 
 export default authService;

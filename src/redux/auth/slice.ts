@@ -1,16 +1,44 @@
 import { combineReducers } from '@reduxjs/toolkit';
 
-import loginReducer from './login/slice';
+import loginReducer, {
+  loginAction,
+  loginSuccessAction,
+  refreshSuccessAction,
+  fetchProfileAction,
+  profileSuccessAction,
+  profileErrorAction,
+  loginErrorAction,
+  logoutAction
+} from './login/slice';
+import magicLinkReducer, {
+  magicLinkRequestAction,
+  magicLinkRequestSuccessAction,
+  magicLinkRequestErrorAction,
+  magicLinkRequestResetAction,
+  magicLinkConsumeAction,
+  magicLinkConsumeSuccessAction,
+  magicLinkConsumeErrorAction
+} from './magicLink/slice';
 
 export {
-  fetchProfileAction,
   loginAction,
-  loginErrorAction,
   loginSuccessAction,
+  refreshSuccessAction,
+  fetchProfileAction,
+  profileSuccessAction,
+  profileErrorAction,
+  loginErrorAction,
   logoutAction,
-  refreshSuccessAction
-} from './login/slice';
+  magicLinkRequestAction,
+  magicLinkRequestSuccessAction,
+  magicLinkRequestErrorAction,
+  magicLinkRequestResetAction,
+  magicLinkConsumeAction,
+  magicLinkConsumeSuccessAction,
+  magicLinkConsumeErrorAction
+};
 
 export default combineReducers({
-  login: loginReducer
+  login: loginReducer,
+  magicLink: magicLinkReducer
 });
