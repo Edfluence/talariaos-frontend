@@ -2,10 +2,10 @@ import { createBrowserRouter, Navigate } from 'react-router';
 
 import GuestRoute from '@/Components/Guards/GuestRoute';
 import ProtectedRoute from '@/Components/Guards/ProtectedRoute';
-import Placeholder from '@/Components/Placeholder';
 import AppShell from '@/Layouts/AppShell';
 import Guest from '@/Layouts/Guest';
 import {
+  AdminDashboard,
   Login,
   UsersCreate,
   UsersEdit,
@@ -63,7 +63,7 @@ const router = createBrowserRouter([
           {
             element: <AppShell />,
             children: [
-              { path: paths.admin, element: <Placeholder title="Admin Dashboard" subtitle="Overview — Phase 4" /> },
+              { path: paths.admin, element: <AdminDashboard /> },
               { path: paths.adminClients, element: <ClientsList /> },
               { path: `${paths.adminClients}/create`, element: <ClientsCreate /> },
               { path: `${paths.adminClients}/:clientId`, element: <ClientsEdit /> },

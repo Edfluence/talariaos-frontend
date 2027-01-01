@@ -1,3 +1,4 @@
+export { default as AdminDashboard } from './Admin/Dashboard';
 export { default as ClientsCreate } from './Clients/Create';
 export { default as ClientsEdit } from './Clients/Edit';
 export { default as ClientsList } from './Clients/List';

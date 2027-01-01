@@ -4,7 +4,7 @@ import { watchDeleteAttachment, watchListAttachments, watchUploadAttachments } f
 import { watchFetchProfile, watchLogin } from './auth/sagas';
 import { watchFetchBranding } from './branding/sagas';
 import { watchCreateClient, watchDetailClient, watchListClients, watchUpdateClient } from './clients/sagas';
-import { watchFetchDashboard } from './dashboard/sagas';
+import { watchFetchAdminDashboard, watchFetchDashboard } from './dashboard/sagas';
 import { watchCreateTarget, watchDeleteTarget, watchListTargets, watchUpdateTarget } from './externalTargets/sagas';
 import { watchCreateProject, watchDetailProject, watchListProjects, watchUpdateProject } from './projects/sagas';
 import {
@@ -45,6 +45,7 @@ const rootSagas = function* () {
     watchTriageList(),
     watchTriageAction(),
     watchFetchDashboard(),
+    watchFetchAdminDashboard(),
     watchListAttachments(),
     watchUploadAttachments(),
     watchDeleteAttachment()

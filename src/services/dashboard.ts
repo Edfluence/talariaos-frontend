@@ -6,6 +6,12 @@ export const getDashboard = async (): Promise<TDashboard> => {
   return data;
 };
 
-const dashboardService = { getDashboard };
+export const getAdminDashboard = async (): Promise<TAdminDashboard> => {
+  const { data } = await apiAxiosInstance.get<TAdminDashboard>('/dashboard/admin');
+
+  return data;
+};
+
+const dashboardService = { getDashboard, getAdminDashboard };
 
 export default dashboardService;
