@@ -22,14 +22,17 @@ import {
   Typography
 } from '@mui/material';
 import { DateTime } from 'luxon';
+import { enqueueSnackbar } from 'notistack';
 import { useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useReportStream } from '@/hooks/useReportStream';
 import {
   deleteAttachmentAction,
   deleteAttachmentResetAction,
   listAttachmentsAction,
-  uploadAttachmentsAction
+  uploadAttachmentsAction,
+  uploadAttachmentsResetAction
 } from '@/redux/attachments/slice';
 import { detailAction, reprocessAction, triageAction, triageResetAction } from '@/redux/reports/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
@@ -198,6 +201,8 @@ const ReportsDetail = () => {
   const [pendingUploadFiles, setPendingUploadFiles] = useState<File[]>([]);
   const uploadFiles = attachmentsUpload.success ? [] : pendingUploadFiles;
 
+  useReportStream(reportId);
+
   useEffect(() => {
     if (!reportId) return;
     dispatch(detailAction(reportId));
@@ -212,12 +217,15 @@ const ReportsDetail = () => {
 
   useEffect(() => {
     if (attachmentsUpload.success && reportId) {
+      enqueueSnackbar('Adjunto(s) subido(s).', { variant: 'success' });
       dispatch(listAttachmentsAction({ reportId }));
+      dispatch(uploadAttachmentsResetAction());
     }
   }, [attachmentsUpload.success, reportId, dispatch]);
 
   useEffect(() => {
     if (attachmentsDelete.success && reportId) {
+      enqueueSnackbar('Adjunto eliminado.', { variant: 'success' });
       dispatch(listAttachmentsAction({ reportId }));
     }
   }, [attachmentsDelete.success, reportId, dispatch]);

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterLuxon } from '@mui/x-date-pickers/AdapterLuxon';
+import { SnackbarProvider } from 'notistack';
 import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -32,9 +33,16 @@ createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <LocalizationProvider dateAdapter={AdapterLuxon}>
-          <AppThemeProvider>
-            <RouterProvider router={router} />
-          </AppThemeProvider>
+          <SnackbarProvider
+            maxSnack={3}
+            autoHideDuration={4000}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            preventDuplicate
+          >
+            <AppThemeProvider>
+              <RouterProvider router={router} />
+            </AppThemeProvider>
+          </SnackbarProvider>
         </LocalizationProvider>
       </PersistGate>
     </Provider>

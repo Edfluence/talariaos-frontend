@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useFormik } from 'formik';
+import { useSnackbar } from 'notistack';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -15,6 +16,7 @@ import { useReportsBasePath } from '../shared/shared';
 
 const ReportsCreate = () => {
   const dispatch = useAppDispatch();
+  const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const basePath = useReportsBasePath();
   const { isAgency } = useAuth();
@@ -26,6 +28,8 @@ const ReportsCreate = () => {
   const clientsLoaded = useAppSelector((state) => state.clients.list.success);
 
   const [files, setFiles] = useState<File[]>([]);
+
+  const hasToastedRef = useRef(false);
 
   useEffect(() => {
     if (isAgency && !clientsLoaded) {
@@ -42,12 +46,16 @@ const ReportsCreate = () => {
   useEffect(() => {
     if (success && createdReportId) {
       if (filesUploadError) {
-        // Non-blocking alert — user will see the warning on the detail page
-        // (via the lastError field or the attachments empty state).
+        enqueueSnackbar('Adjunto(s) subido(s) con error.', { variant: 'error' });
+      }
+
+      if (!hasToastedRef.current) {
+        hasToastedRef.current = true;
+        enqueueSnackbar('Reporte creado.', { variant: 'success' });
       }
       navigate(`${basePath}/${createdReportId}`, { replace: true });
     }
-  }, [success, createdReportId, filesUploadError, navigate, basePath]);
+  }, [success, createdReportId, navigate, basePath, enqueueSnackbar, filesUploadError]);
 
   const schema = useMemo(() => createReportSchema(isAgency), [isAgency]);
 

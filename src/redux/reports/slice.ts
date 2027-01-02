@@ -12,6 +12,7 @@ import detailReducer, {
   detailAction,
   detailErrorAction,
   detailSuccessAction,
+  detailStreamUpdateAction,
   reprocessAction,
   reprocessSuccessAction,
   reprocessErrorAction
@@ -46,6 +47,7 @@ export {
   filesUploadErrorAction,
   detailAction,
   detailSuccessAction,
+  detailStreamUpdateAction,
   detailErrorAction,
   reprocessAction,
   reprocessSuccessAction,

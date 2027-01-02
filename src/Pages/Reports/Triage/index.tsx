@@ -6,6 +6,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { Alert, Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { DateTime } from 'luxon';
+import { useSnackbar } from 'notistack';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -16,20 +17,37 @@ import { PriorityChip } from '../shared/Chip';
 import TriageActionDialog from '../shared/TriageActionDialog';
 
 const TriagePage = () => {
+  const { enqueueSnackbar } = useSnackbar();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { clientSlug } = useAuth();
 
-  const { listData, listLoading, listError, actionLoading, actionError, actionSuccess } = useAppSelector(
+  const { listData, listLoading, listError, actionLoading, actionError, actionSuccess, lastAction } = useAppSelector(
     (state) => state.reports.triage
   );
 
   const [dialog, setDialog] = useState<TDialogState>({ open: false, mode: 'approve', report: null });
+
+  if (actionSuccess && dialog.open) {
+    setDialog({ open: false, mode: 'approve', report: null });
+  }
+
   const dialogOpen = dialog.open && !actionSuccess;
 
   useEffect(() => {
     dispatch(triageListAction());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (actionSuccess) {
+      if (lastAction === 'approve') {
+        enqueueSnackbar('Reporte aprobado. Iniciando clasificación.', { variant: 'success' });
+      } else if (lastAction === 'reject') {
+        enqueueSnackbar('Reporte rechazado.', { variant: 'info' });
+      }
+      dispatch(triageResetAction());
+    }
+  }, [actionSuccess, lastAction, dispatch, enqueueSnackbar]);
 
   const openApproveDialog = useCallback(
     (report: TReportDetail) => {

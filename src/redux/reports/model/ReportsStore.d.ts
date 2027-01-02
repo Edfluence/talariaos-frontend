@@ -38,6 +38,7 @@ type TReportsCreateState = TBaseReduxState<TReportDetail> & {
 type TReportsDetailState = TBaseReduxState<TReportDetail> & {
   isReprocessing: boolean;
   reprocessError: string | null;
+  streamUpdateCount: number;
 };
 
 type TReportsState = {

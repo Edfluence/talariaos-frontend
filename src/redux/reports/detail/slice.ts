@@ -8,7 +8,8 @@ const initialState: TReportsDetailState = {
   error: null,
   success: false,
   isReprocessing: false,
-  reprocessError: null
+  reprocessError: null,
+  streamUpdateCount: 0
 };
 
 export const reportsDetailSlice = createSlice({
@@ -24,7 +25,14 @@ export const reportsDetailSlice = createSlice({
     detailErrorAction: (state: TReportsDetailState, action: PayloadAction<string>) => {
       return { ...state, isLoading: false, error: action.payload, success: false };
     },
-    reprocessAction: (state: TReportsDetailState, _action: PayloadAction<string>) => {
+    detailStreamUpdateAction: (state: TReportsDetailState, action: PayloadAction<TReportDetail>) => {
+      return {
+        ...state,
+        data: action.payload,
+        streamUpdateCount: state.streamUpdateCount + 1
+      };
+    },
+    reprocessAction: (state: TReportsDetailState, _: PayloadAction<string>) => {
       return { ...state, isReprocessing: true, reprocessError: null };
     },
     reprocessSuccessAction: (state: TReportsDetailState, action: PayloadAction<TReportDetail>) => {
@@ -45,6 +53,7 @@ export const {
   detailAction,
   detailSuccessAction,
   detailErrorAction,
+  detailStreamUpdateAction,
   reprocessAction,
   reprocessSuccessAction,
   reprocessErrorAction
