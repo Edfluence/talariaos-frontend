@@ -1,10 +1,15 @@
 type TReportsFilters = {
   status?: TReportStatus;
+  statuses?: TReportStatus[];
   classification?: TReportClassification;
   triageStatus?: TTriageStatus;
   priority?: TReportPriority;
   search?: string;
   clientId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: 'createdAt' | 'updatedAt' | 'title';
+  sortOrder?: 'asc' | 'desc';
 };
 
 type TReportsListPayload = {

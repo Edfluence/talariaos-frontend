@@ -8,11 +8,16 @@ import { listErrorAction, listSuccessAction } from './slice';
 
 export function* listReportsSaga(action: PayloadAction<TReportsListPayload>) {
   try {
-    const response: TPaginatedReports = yield call(reportsService.listReports, {
+    const { statuses, ...rest } = action.payload.filters;
+
+    const query: TListReportsQuery = {
       page: action.payload.page,
       pageSize: action.payload.pageSize,
-      ...action.payload.filters
-    });
+      ...rest,
+      ...(statuses && statuses.length > 0 ? { statuses: statuses.join(',') } : {})
+    };
+
+    const response: TPaginatedReports = yield call(reportsService.listReports, query);
     yield put(listSuccessAction(response));
   } catch (error: unknown) {
     yield put(listErrorAction(extractError(error)));

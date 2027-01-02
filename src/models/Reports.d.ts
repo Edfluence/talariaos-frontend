@@ -16,9 +16,14 @@ type TListReportsQuery = {
   page?: number;
   pageSize?: number;
   status?: TReportStatus;
+  statuses?: string;
   classification?: TReportClassification;
   triageStatus?: TTriageStatus;
   priority?: TReportPriority;
   search?: string;
   clientId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: 'createdAt' | 'updatedAt' | 'title';
+  sortOrder?: 'asc' | 'desc';
 };
