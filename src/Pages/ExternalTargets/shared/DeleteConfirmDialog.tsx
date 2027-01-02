@@ -1,5 +1,7 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 
+import { useIsSmallScreen } from '@/hooks/useResponsive';
+
 type TDeleteConfirmDialogProps = {
   open: boolean;
   target: TExternalTarget | null;
@@ -10,10 +12,11 @@ type TDeleteConfirmDialogProps = {
 };
 
 const DeleteConfirmDialog = ({ open, target, isDeleting, error, onClose, onConfirm }: TDeleteConfirmDialogProps) => {
+  const isSmall = useIsSmallScreen();
   if (!target) return null;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth={isSmall}>
       <DialogTitle>¿Eliminar target?</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ mb: 1 }}>

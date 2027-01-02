@@ -138,7 +138,7 @@ const UserForm = ({
         <Card variant="outlined">
           <CardHeader title="Nivel y acceso" />
           <CardContent>
-            <Stack spacing={2}>
+            <Stack spacing={2} direction={{ xs: 'column', sm: 'row' }}>
               {mode === 'create' ? (
                 <TextField
                   select
@@ -226,7 +226,10 @@ const UserForm = ({
           <Card variant="outlined">
             <CardHeader title="Estado" />
             <CardContent>
-              <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+              <Stack
+                direction="row"
+                sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
+              >
                 <Box>
                   <Typography variant="body2">Cuenta {formik.values.isActive ? 'activa' : 'inactiva'}</Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -244,11 +247,16 @@ const UserForm = ({
           </Card>
         )}
 
-        <Stack direction="row" spacing={2}>
-          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <Button
+            variant="outlined"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={isDisabled}>
+          <Button type="submit" variant="contained" disabled={isDisabled} sx={{ width: { xs: '100%', sm: 'auto' } }}>
             {isSubmitting ? 'Guardando…' : (submitLabel ?? (mode === 'create' ? 'Crear usuario' : 'Guardar cambios'))}
           </Button>
         </Stack>

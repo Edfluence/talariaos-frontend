@@ -155,7 +155,7 @@ const ReportsCreate = () => {
             value={formik.values.priority}
             onChange={formik.handleChange}
             disabled={isSubmitting}
-            sx={{ maxWidth: 240 }}
+            sx={{ maxWidth: { xs: '100%', sm: 240 } }}
           >
             <MenuItem value="">Sin especificar</MenuItem>
             <MenuItem value="URGENT">URGENT</MenuItem>
@@ -177,10 +177,20 @@ const ReportsCreate = () => {
           </Box>
 
           <Stack direction="row" spacing={2} sx={{ pt: 1 }}>
-            <Button variant="outlined" onClick={() => navigate(basePath)} disabled={isSubmitting}>
+            <Button
+              variant="outlined"
+              onClick={() => navigate(basePath)}
+              disabled={isSubmitting}
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
+            >
               Cancelar
             </Button>
-            <Button type="submit" variant="contained" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isSubmitting}
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
+            >
               {isUploadingFiles ? 'Subiendo adjuntos…' : isLoading ? 'Creando…' : 'Crear reporte'}
             </Button>
           </Stack>

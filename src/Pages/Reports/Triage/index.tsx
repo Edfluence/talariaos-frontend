@@ -16,6 +16,12 @@ import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { PriorityChip } from '../shared/Chip';
 import TriageActionDialog from '../shared/TriageActionDialog';
 
+type TDialogState = {
+  open: boolean;
+  mode: 'approve' | 'reject';
+  report: TReportDetail | null;
+};
+
 const TriagePage = () => {
   const { enqueueSnackbar } = useSnackbar();
   const dispatch = useAppDispatch();
@@ -164,9 +170,22 @@ const TriagePage = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 2, alignContent: 'center', justifyContent: 'center' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 2,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">Triage</Typography>
-        <Button startIcon={<RefreshIcon />} onClick={handleRefresh} disabled={listLoading}>
+        <Button
+          startIcon={<RefreshIcon />}
+          onClick={handleRefresh}
+          disabled={listLoading}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           Actualizar
         </Button>
       </Stack>
@@ -200,7 +219,7 @@ const TriagePage = () => {
           </Typography>
         </Box>
       ) : (
-        <Box sx={{ height: 560, width: '100%' }}>
+        <Box sx={{ height: { xs: 480, sm: 560 }, width: '100%' }}>
           <DataGrid
             rows={rows}
             columns={columns}

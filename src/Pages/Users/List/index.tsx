@@ -73,9 +73,21 @@ const UsersList = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">Usuarios</Typography>
-        <Button variant="contained" onClick={() => navigate('/admin/users/create')}>
+        <Button
+          variant="contained"
+          onClick={() => navigate('/admin/users/create')}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           Nuevo usuario
         </Button>
       </Stack>
@@ -92,7 +104,7 @@ const UsersList = () => {
           label="Buscar por email"
           value={filters.search ?? ''}
           onChange={(e) => updateFilters({ search: e.target.value || undefined })}
-          sx={{ flexGrow: 1, minWidth: 220 }}
+          sx={{ flexGrow: 1, minWidth: { xs: 0, sm: 220 }, width: { xs: '100%', sm: 'auto' } }}
         />
         <TextField
           size="small"
@@ -100,7 +112,7 @@ const UsersList = () => {
           label="Nivel"
           value={filters.level ?? ''}
           onChange={(e) => updateFilters({ level: (e.target.value || undefined) as TUserLevelValue | undefined })}
-          sx={{ minWidth: 140 }}
+          sx={{ minWidth: { xs: 0, sm: 140 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {LEVEL_OPTIONS.map((l) => (
@@ -115,7 +127,7 @@ const UsersList = () => {
           label="Rol"
           value={filters.role ?? ''}
           onChange={(e) => updateFilters({ role: (e.target.value || undefined) as TUserRoleValue | undefined })}
-          sx={{ minWidth: 140 }}
+          sx={{ minWidth: { xs: 0, sm: 140 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {ROLE_OPTIONS.map((r) => (
@@ -130,7 +142,7 @@ const UsersList = () => {
           label="Cliente"
           value={filters.clientId ?? ''}
           onChange={(e) => updateFilters({ clientId: e.target.value || undefined })}
-          sx={{ minWidth: 200 }}
+          sx={{ minWidth: { xs: 0, sm: 200 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {(clientsList?.items ?? []).map((c) => (
@@ -149,7 +161,7 @@ const UsersList = () => {
               isActive: e.target.value === '' ? undefined : e.target.value === 'true'
             })
           }
-          sx={{ minWidth: 140 }}
+          sx={{ minWidth: { xs: 0, sm: 140 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           <MenuItem value="true">Activos</MenuItem>
@@ -157,7 +169,7 @@ const UsersList = () => {
         </TextField>
       </Stack>
 
-      <Box sx={{ height: 600, width: '100%' }}>
+      <Box sx={{ height: { xs: 480, sm: 600 }, width: '100%' }}>
         <DataGrid
           rows={data?.items ?? []}
           columns={columns}

@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import { useFormik } from 'formik';
 
+import { useIsSmallScreen } from '@/hooks/useResponsive';
 import { makeTargetSchema, type TTargetForm } from '@/schemas/externalTargets';
 
 type TTargetFormDialogProps = {
@@ -39,6 +40,7 @@ const TargetFormDialog = ({
   onClose,
   onSubmit
 }: TTargetFormDialogProps) => {
+  const isSmall = useIsSmallScreen();
   const formik = useFormik<TTargetForm>({
     initialValues,
     validationSchema: makeTargetSchema(mode),
@@ -69,6 +71,7 @@ const TargetFormDialog = ({
       onClose={onClose}
       maxWidth="sm"
       fullWidth
+      fullScreen={isSmall}
       slotProps={{
         transition: {
           onExited: () => {

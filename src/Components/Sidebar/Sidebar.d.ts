@@ -6,6 +6,12 @@ declare global {
     path: string;
     icon: ReactNode;
   };
+
+  type TSidebarProps = {
+    isMobile?: boolean;
+    mobileOpen?: boolean;
+    onClose?: () => void;
+  };
 }
 
 export {};

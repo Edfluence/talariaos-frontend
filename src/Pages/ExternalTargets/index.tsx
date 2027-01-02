@@ -230,13 +230,22 @@ const ExternalTargetsPage = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">External Targets</Typography>
         <Button
           variant="contained"
           startIcon={<AddIcon />}
           disabled={!selectedClientId || !isAdmin}
           onClick={handleOpenCreate}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
         >
           Nuevo target
         </Button>
@@ -249,7 +258,7 @@ const ExternalTargetsPage = () => {
           label="Cliente"
           value={selectedClientId ?? ''}
           onChange={handleClientChange}
-          sx={{ minWidth: 260 }}
+          sx={{ minWidth: { xs: 0, sm: 260 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">
             <em>Seleccioná un cliente</em>
@@ -277,7 +286,7 @@ const ExternalTargetsPage = () => {
             </Alert>
           )}
 
-          <Box sx={{ height: 520, width: '100%' }}>
+          <Box sx={{ height: { xs: 460, sm: 520 }, width: '100%' }}>
             <DataGrid
               rows={targets}
               columns={columns}
@@ -291,7 +300,7 @@ const ExternalTargetsPage = () => {
               slots={{
                 noRowsOverlay: () => (
                   <Stack sx={{ height: '100%', p: 2, alignItems: 'center', justifyContent: 'center' }}>
-                    <Typography color="text.secondary">
+                    <Typography color="text.secondary" align="center">
                       No hay targets configurados para {selectedClient?.name}.
                     </Typography>
                   </Stack>

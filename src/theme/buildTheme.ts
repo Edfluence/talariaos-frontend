@@ -1,34 +1,26 @@
 import { createTheme, type Theme } from '@mui/material/styles';
 
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+import { talariaTheme, talariaThemeOptions } from './talariaTheme';
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const isValidHex = (value: unknown): value is string => typeof value === 'string' && HEX_COLOR.test(value);
 
 export const buildTheme = (branding?: TClientBranding | null): Theme => {
-  const primaryRaw = branding?.primaryColor;
-  const secondaryRaw = branding?.accentColor;
-  const primary = isValidHex(primaryRaw) ? primaryRaw : undefined;
-  const secondary = isValidHex(secondaryRaw) ? secondaryRaw : undefined;
+  const primary = isValidHex(branding?.primaryColor) ? branding!.primaryColor! : undefined;
+  const secondary = isValidHex(branding?.accentColor) ? branding!.accentColor! : undefined;
 
-  return createTheme({
-    ...(primary || secondary
-      ? {
-          palette: {
-            ...(primary ? { primary: { main: primary } } : {}),
-            ...(secondary ? { secondary: { main: secondary } } : {})
-          }
-        }
-      : {}),
-    shape: { borderRadius: 8 },
-    components: {
-      MuiAppBar: {
-        defaultProps: { elevation: 0 },
-        styleOverrides: {
-          root: { boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)' }
-        }
-      }
+  if (!primary && !secondary) return talariaTheme;
+
+  const options = {
+    ...talariaThemeOptions,
+    palette: {
+      ...(talariaThemeOptions.palette ?? {}),
+      ...(primary ? { primary: { main: primary } } : {}),
+      ...(secondary ? { secondary: { main: secondary } } : {})
     }
-  });
+  };
+
+  return createTheme(options);
 };
 
 export default buildTheme;

@@ -54,10 +54,22 @@ const ClientsList = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">Clientes</Typography>
         {isAdmin && (
-          <Button variant="contained" onClick={() => navigate('/admin/clients/create')}>
+          <Button
+            variant="contained"
+            onClick={() => navigate('/admin/clients/create')}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             Nuevo cliente
           </Button>
         )}
@@ -69,7 +81,7 @@ const ClientsList = () => {
         </Alert>
       )}
 
-      <Box sx={{ height: 600, width: '100%' }}>
+      <Box sx={{ height: { xs: 480, sm: 600 }, width: '100%' }}>
         <DataGrid
           rows={data?.items ?? []}
           columns={columns}

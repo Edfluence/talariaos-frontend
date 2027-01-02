@@ -40,7 +40,11 @@ const ColorField = ({
     <Typography variant="caption" color="text.secondary">
       {label}
     </Typography>
-    <Stack direction="row" spacing={1} sx={{ mt: 0.5, alignItems: 'flex-start' }}>
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      spacing={1}
+      sx={{ mt: 0.5, alignItems: { xs: 'stretch', sm: 'flex-start' } }}
+    >
       <Box
         component="input"
         type="color"
@@ -71,7 +75,7 @@ const ColorField = ({
         helperText={helperText}
         disabled={disabled}
         size="small"
-        sx={{ flexGrow: 1, maxWidth: 200 }}
+        sx={{ flexGrow: 1, maxWidth: { xs: '100%', sm: 200 }, width: { xs: '100%', sm: 'auto' } }}
       />
     </Stack>
   </Box>
@@ -164,7 +168,7 @@ const ClientForm = ({
         <Card variant="outlined">
           <CardHeader title="Configuración" />
           <CardContent>
-            <Stack spacing={2}>
+            <Stack spacing={2} direction={{ xs: 'column', sm: 'row' }}>
               <TextField
                 select
                 fullWidth
@@ -210,7 +214,7 @@ const ClientForm = ({
                 helperText={formik.touched.maxReportsPerEndUserPerDay && formik.errors.maxReportsPerEndUserPerDay}
                 slotProps={{ htmlInput: { min: 1 } }}
                 disabled={isDisabled}
-                sx={{ maxWidth: 280 }}
+                sx={{ maxWidth: { xs: '100%', sm: 280 } }}
               />
             </Stack>
           </CardContent>
@@ -282,11 +286,16 @@ const ClientForm = ({
           </CardContent>
         </Card>
 
-        <Stack direction="row" spacing={2}>
-          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <Button
+            variant="outlined"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={isDisabled}>
+          <Button type="submit" variant="contained" disabled={isDisabled} sx={{ width: { xs: '100%', sm: 'auto' } }}>
             {isSubmitting ? 'Guardando…' : (submitLabel ?? (mode === 'create' ? 'Crear cliente' : 'Guardar cambios'))}
           </Button>
         </Stack>

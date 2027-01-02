@@ -67,9 +67,21 @@ const ProjectsList = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">Proyectos</Typography>
-        <Button variant="contained" onClick={() => navigate('/admin/projects/create')}>
+        <Button
+          variant="contained"
+          onClick={() => navigate('/admin/projects/create')}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           Nuevo proyecto
         </Button>
       </Stack>
@@ -86,7 +98,7 @@ const ProjectsList = () => {
           label="Buscar"
           value={filters.search ?? ''}
           onChange={(e) => updateFilters({ search: e.target.value || undefined })}
-          sx={{ flexGrow: 1, minWidth: 200 }}
+          sx={{ flexGrow: 1, minWidth: { xs: 0, sm: 200 }, width: { xs: '100%', sm: 'auto' } }}
         />
         <TextField
           size="small"
@@ -94,7 +106,7 @@ const ProjectsList = () => {
           label="Cliente"
           value={filters.clientId ?? ''}
           onChange={(e) => updateFilters({ clientId: e.target.value || undefined })}
-          sx={{ minWidth: 200 }}
+          sx={{ minWidth: { xs: 0, sm: 200 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {(clientsList?.items ?? []).map((c) => (
@@ -109,7 +121,7 @@ const ProjectsList = () => {
           label="Estado"
           value={filters.status ?? ''}
           onChange={(e) => updateFilters({ status: (e.target.value || undefined) as TProjectStatus | undefined })}
-          sx={{ minWidth: 160 }}
+          sx={{ minWidth: { xs: 0, sm: 160 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {STATUS_OPTIONS.map((s) => (
@@ -123,8 +135,12 @@ const ProjectsList = () => {
           select
           label="Tipo"
           value={filters.serviceType ?? ''}
-          onChange={(e) => updateFilters({ serviceType: (e.target.value || undefined) as TServiceType | undefined })}
-          sx={{ minWidth: 180 }}
+          onChange={(e) =>
+            updateFilters({
+              serviceType: (e.target.value || undefined) as TServiceType | undefined
+            })
+          }
+          sx={{ minWidth: { xs: 0, sm: 180 }, width: { xs: '100%', sm: 'auto' } }}
         >
           <MenuItem value="">Todos</MenuItem>
           {SERVICE_OPTIONS.map((s) => (
@@ -135,7 +151,7 @@ const ProjectsList = () => {
         </TextField>
       </Stack>
 
-      <Box sx={{ height: 600, width: '100%' }}>
+      <Box sx={{ height: { xs: 480, sm: 600 }, width: '100%' }}>
         <DataGrid
           rows={data?.items ?? []}
           columns={columns}

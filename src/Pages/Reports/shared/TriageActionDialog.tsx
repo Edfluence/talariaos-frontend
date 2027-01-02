@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography } from '@mui/material';
 
+import { useIsSmallScreen } from '@/hooks/useResponsive';
+
 type TTriageActionDialogProps = {
   open: boolean;
   mode: 'approve' | 'reject';
@@ -13,6 +15,7 @@ type TTriageActionDialogProps = {
 };
 
 const TriageActionDialog = ({ open, mode, report, isLoading, error, onClose, onConfirm }: TTriageActionDialogProps) => {
+  const isSmall = useIsSmallScreen();
   const isReject = mode === 'reject';
   const [reason, setReason] = useState('');
   const [wasOpen, setWasOpen] = useState(open);
@@ -33,7 +36,7 @@ const TriageActionDialog = ({ open, mode, report, isLoading, error, onClose, onC
   const canConfirm = !isReject || reason.trim().length > 0;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth fullScreen={isSmall}>
       <DialogTitle>{isReject ? 'Rechazar reporte' : 'Aprobar reporte'}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ mb: isReject ? 2 : 0 }}>

@@ -16,9 +16,16 @@ function Footer() {
       elevation={0}
       sx={{ borderTop: '1px solid', borderColor: 'divider' }}
     >
-      <Toolbar sx={{ justifyContent: 'flex-end' }}>
+      <Toolbar
+        sx={{
+          flexWrap: 'wrap',
+          justifyContent: { xs: 'center', sm: 'flex-end' },
+          gap: 1,
+          py: 1
+        }}
+      >
         <Typography variant="body2" color="text.secondary">
-          Copyright © 2026 {companyName}
+          Copyright © {new Date().getFullYear()} {companyName}
         </Typography>
       </Toolbar>
     </AppBar>

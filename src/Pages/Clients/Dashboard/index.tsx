@@ -21,11 +21,13 @@ import {
   Stack,
   Typography
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { DateTime } from 'luxon';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useIsSmallScreen } from '@/hooks/useResponsive';
 import { ClassificationChip, PriorityChip, StatusChip } from '@/Pages/Reports/shared/Chip';
 import { fetchDashboardAction } from '@/redux/dashboard/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
@@ -43,6 +45,8 @@ const formatResolution = (minutes: number): string => {
 const ClientDashboard = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isSmall = useIsSmallScreen();
   const { client, clientSlug } = useAuth();
   const { data, isLoading, error } = useAppSelector((state) => state.dashboard.fetch);
 
@@ -71,9 +75,14 @@ const ClientDashboard = () => {
   const { metrics, distribution, recentActivity } = data;
 
   const chartData = [
-    { id: 'feature', label: 'Features', value: distribution.features, color: '#1976d2' },
-    { id: 'fix', label: 'Fixes', value: distribution.fixes, color: '#ed6c02' },
-    { id: 'unclassified', label: 'Sin clasificar', value: distribution.unclassified, color: '#9e9e9e' }
+    { id: 'feature', label: 'Features', value: distribution.features, color: theme.palette.primary.main },
+    { id: 'fix', label: 'Fixes', value: distribution.fixes, color: theme.palette.secondary.main },
+    {
+      id: 'unclassified',
+      label: 'Sin clasificar',
+      value: distribution.unclassified,
+      color: theme.palette.grey[400]
+    }
   ].filter((d) => d.value > 0);
 
   const hasDistribution = chartData.length > 0;
@@ -196,20 +205,19 @@ const ClientDashboard = () => {
                   series={[
                     {
                       data: chartData,
-                      innerRadius: 50,
+                      innerRadius: isSmall ? 42 : 50,
                       paddingAngle: 3,
                       cornerRadius: 4,
                       highlightScope: { fade: 'global', highlight: 'item' }
                     }
                   ]}
-                  height={260}
+                  height={isSmall ? 240 : 260}
                   slotProps={{
-                    legend: {
-                      direction: 'vertical',
-                      position: { vertical: 'middle', horizontal: 'end' }
-                    }
+                    legend: isSmall
+                      ? { direction: 'horizontal', position: { vertical: 'bottom', horizontal: 'center' } }
+                      : { direction: 'vertical', position: { vertical: 'middle', horizontal: 'end' } }
                   }}
-                  margin={{ right: 140 }}
+                  margin={isSmall ? { top: 8, right: 8, bottom: 8, left: 8 } : { right: 140 }}
                 />
               )}
             </CardContent>
@@ -233,7 +241,11 @@ const ClientDashboard = () => {
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                     No hay reportes todavía.
                   </Typography>
-                  <Button variant="contained" onClick={() => navigate(`/c/${clientSlug}/reports/create`)}>
+                  <Button
+                    variant="contained"
+                    onClick={() => navigate(`/c/${clientSlug}/reports/create`)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                  >
                     Crear el primero
                   </Button>
                 </Box>
@@ -248,8 +260,11 @@ const ClientDashboard = () => {
                     >
                       <ListItemText
                         primary={
-                          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                            <Typography variant="body2" sx={{ fontWeight: 'medium', flexGrow: 1 }}>
+                          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                            <Typography
+                              variant="body2"
+                              sx={{ flexGrow: 1, wordBreak: 'break-word', fontWeight: 'medium' }}
+                            >
                               {r.title}
                             </Typography>
                             <StatusChip status={r.status as TReportStatus} />

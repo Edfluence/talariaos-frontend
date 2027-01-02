@@ -206,9 +206,21 @@ const ReportsList = () => {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between'
+        }}
+      >
         <Typography variant="h4">Reportes</Typography>
-        <Button variant="contained" onClick={() => navigate(`${basePath}/create`)}>
+        <Button
+          variant="contained"
+          onClick={() => navigate(`${basePath}/create`)}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           Nuevo reporte
         </Button>
       </Stack>
@@ -219,14 +231,25 @@ const ReportsList = () => {
         </Alert>
       )}
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 2,
+          alignItems: { xs: 'stretch', sm: 'center' }
+        }}
+      >
         <TextField
           size="small"
           label="Buscar"
           placeholder="Título, descripción o ID"
           value={filters.search ?? ''}
           onChange={(e) => updateFilters({ search: e.target.value || undefined })}
-          sx={{ flexGrow: 1, minWidth: 240 }}
+          sx={{
+            flexGrow: 1,
+            minWidth: { xs: 0, sm: 240 },
+            width: { xs: '100%', sm: 'auto' }
+          }}
         />
         <TextField
           select
@@ -240,7 +263,10 @@ const ReportsList = () => {
               sortOrder: sortOrder as 'asc' | 'desc'
             });
           }}
-          sx={{ minWidth: 240 }}
+          sx={{
+            minWidth: { xs: 0, sm: 240 },
+            width: { xs: '100%', sm: 'auto' }
+          }}
         >
           {SORT_OPTIONS.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -252,7 +278,10 @@ const ReportsList = () => {
           variant={showAdvanced ? 'contained' : 'outlined'}
           startIcon={<FilterListIcon />}
           onClick={() => setShowAdvanced((v) => !v)}
-          sx={{ whiteSpace: 'nowrap' }}
+          sx={{
+            whiteSpace: 'nowrap',
+            width: { xs: '100%', sm: 'auto' }
+          }}
         >
           Filtros avanzados{advancedActiveCount > 0 ? ` (${advancedActiveCount})` : ''}
         </Button>
@@ -265,7 +294,11 @@ const ReportsList = () => {
           </AccordionSummary>
           <AccordionDetails>
             <Stack spacing={2}>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ flexWrap: 'wrap' }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{ flexWrap: 'wrap', alignItems: { xs: 'stretch', sm: 'center' } }}
+              >
                 <Autocomplete
                   multiple
                   size="small"
@@ -280,7 +313,11 @@ const ReportsList = () => {
                       return <Chip key={key} size="small" label={option} {...itemProps} />;
                     })
                   }
-                  sx={{ flexGrow: 1, minWidth: 280 }}
+                  sx={{
+                    flexGrow: 1,
+                    minWidth: { xs: 0, sm: 280 },
+                    width: { xs: '100%', sm: 'auto' }
+                  }}
                 />
                 <TextField
                   select
@@ -292,7 +329,10 @@ const ReportsList = () => {
                       classification: (e.target.value || undefined) as TReportClassification | undefined
                     })
                   }
-                  sx={{ minWidth: 180 }}
+                  sx={{
+                    minWidth: { xs: 0, sm: 180 },
+                    width: { xs: '100%', sm: 'auto' }
+                  }}
                 >
                   <MenuItem value="">Todas</MenuItem>
                   {CLASSIFICATION_OPTIONS.map((c) => (
@@ -308,7 +348,10 @@ const ReportsList = () => {
                     label="Cliente"
                     value={filters.clientId ?? ''}
                     onChange={(e) => updateFilters({ clientId: e.target.value || undefined })}
-                    sx={{ minWidth: 200 }}
+                    sx={{
+                      minWidth: { xs: 0, sm: 200 },
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
                   >
                     <MenuItem value="">Todos</MenuItem>
                     {(clientsList?.items ?? []).map((c) => (
@@ -363,7 +406,7 @@ const ReportsList = () => {
         </Box>
       )}
 
-      <Box sx={{ height: 600, width: '100%' }}>
+      <Box sx={{ height: { xs: 480, sm: 600 }, width: '100%' }}>
         <DataGrid
           rows={rows}
           columns={columns}
@@ -385,7 +428,7 @@ const ReportsList = () => {
               <Stack sx={{ height: '100%', p: 2, alignItems: 'center', justifyContent: 'center' }}>
                 {hasAnyActiveFilters ? (
                   <>
-                    <Typography color="text.secondary" gutterBottom>
+                    <Typography color="text.secondary" gutterBottom align="center">
                       No hay reportes que coincidan con los filtros.
                     </Typography>
                     <Button size="small" onClick={clearAllFilters}>
@@ -394,7 +437,7 @@ const ReportsList = () => {
                   </>
                 ) : (
                   <>
-                    <Typography color="text.secondary" gutterBottom>
+                    <Typography color="text.secondary" gutterBottom align="center">
                       No hay reportes todavía.
                     </Typography>
                     <Button size="small" variant="outlined" onClick={() => navigate(`${basePath}/create`)}>

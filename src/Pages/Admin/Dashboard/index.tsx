@@ -25,14 +25,17 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   Typography
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { DateTime } from 'luxon';
 import { useNavigate } from 'react-router';
 
+import { useIsSmallScreen } from '@/hooks/useResponsive';
 import { ClassificationChip, PriorityChip, StatusChip } from '@/Pages/Reports/shared/Chip';
 import { fetchAdminDashboardAction } from '@/redux/dashboard/slice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
@@ -50,6 +53,8 @@ const formatResolution = (minutes: number): string => {
 const AdminDashboard = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isSmall = useIsSmallScreen();
   const { data, isLoading, error } = useAppSelector((state) => state.dashboard.adminFetch);
 
   useEffect(() => {
@@ -63,18 +68,20 @@ const AdminDashboard = () => {
       </Box>
     );
   }
-
-  if (error) {
-    return <Alert severity="error">{error}</Alert>;
-  }
+  if (error) return <Alert severity="error">{error}</Alert>;
   if (!data) return null;
 
   const { metrics, distribution, reportsByClient, recentActivity } = data;
 
   const chartData = [
-    { id: 'feature', label: 'Features', value: distribution.features, color: '#1976d2' },
-    { id: 'fix', label: 'Fixes', value: distribution.fixes, color: '#ed6c02' },
-    { id: 'unclassified', label: 'Sin clasificar', value: distribution.unclassified, color: '#9e9e9e' }
+    { id: 'feature', label: 'Features', value: distribution.features, color: theme.palette.primary.main },
+    { id: 'fix', label: 'Fixes', value: distribution.fixes, color: theme.palette.secondary.main },
+    {
+      id: 'unclassified',
+      label: 'Sin clasificar',
+      value: distribution.unclassified,
+      color: theme.palette.grey[400]
+    }
   ].filter((d) => d.value > 0);
   const hasDistribution = chartData.length > 0;
 
@@ -245,19 +252,18 @@ const AdminDashboard = () => {
                   series={[
                     {
                       data: chartData,
-                      innerRadius: 50,
+                      innerRadius: isSmall ? 42 : 50,
                       paddingAngle: 3,
                       cornerRadius: 4
                     }
                   ]}
-                  height={260}
+                  height={isSmall ? 240 : 260}
                   slotProps={{
-                    legend: {
-                      direction: 'vertical',
-                      position: { vertical: 'middle', horizontal: 'end' }
-                    }
+                    legend: isSmall
+                      ? { direction: 'horizontal', position: { vertical: 'bottom', horizontal: 'center' } }
+                      : { direction: 'vertical', position: { vertical: 'middle', horizontal: 'end' } }
                   }}
-                  margin={{ right: 140 }}
+                  margin={isSmall ? { top: 8, right: 8, bottom: 8, left: 8 } : { right: 140 }}
                 />
               )}
             </CardContent>
@@ -275,42 +281,44 @@ const AdminDashboard = () => {
                   </Typography>
                 </Box>
               ) : (
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Cliente</TableCell>
-                      <TableCell align="right">Total</TableCell>
-                      <TableCell align="right">Pendientes</TableCell>
-                      <TableCell align="right">Resueltos</TableCell>
-                      <TableCell align="right">Fallidos</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {reportsByClient.map((c) => (
-                      <TableRow
-                        key={c.clientId}
-                        hover
-                        sx={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/admin/clients/${c.clientId}`)}
-                      >
-                        <TableCell>{c.clientName}</TableCell>
-                        <TableCell align="right">
-                          <strong>{c.totalReports}</strong>
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{ color: c.pendingTriage > 0 ? 'warning.main' : 'text.secondary' }}
-                        >
-                          {c.pendingTriage}
-                        </TableCell>
-                        <TableCell align="right">{c.resolved}</TableCell>
-                        <TableCell align="right" sx={{ color: c.failed > 0 ? 'error.main' : 'text.secondary' }}>
-                          {c.failed}
-                        </TableCell>
+                <TableContainer sx={{ overflowX: 'auto' }}>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Cliente</TableCell>
+                        <TableCell align="right">Total</TableCell>
+                        <TableCell align="right">Pendientes</TableCell>
+                        <TableCell align="right">Resueltos</TableCell>
+                        <TableCell align="right">Fallidos</TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHead>
+                    <TableBody>
+                      {reportsByClient.map((c) => (
+                        <TableRow
+                          key={c.clientId}
+                          hover
+                          sx={{ cursor: 'pointer' }}
+                          onClick={() => navigate(`/admin/clients/${c.clientId}`)}
+                        >
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>{c.clientName}</TableCell>
+                          <TableCell align="right">
+                            <strong>{c.totalReports}</strong>
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            sx={{ color: c.pendingTriage > 0 ? 'warning.main' : 'text.secondary' }}
+                          >
+                            {c.pendingTriage}
+                          </TableCell>
+                          <TableCell align="right">{c.resolved}</TableCell>
+                          <TableCell align="right" sx={{ color: c.failed > 0 ? 'error.main' : 'text.secondary' }}>
+                            {c.failed}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
               )}
             </CardContent>
           </Card>
@@ -346,15 +354,15 @@ const AdminDashboard = () => {
                 >
                   <ListItemText
                     primary={
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <Typography variant="body2" sx={{ fontWeight: 'medium', flexGrow: 1 }}>
+                      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                        <Typography variant="body2" sx={{ fontWeight: 'medium', flexGrow: 1, wordBreak: 'break-word' }}>
                           {r.title}
                         </Typography>
                         <StatusChip status={r.status as TReportStatus} />
                       </Stack>
                     }
                     secondary={
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5, flexWrap: 'wrap' }}>
+                      <Stack direction="row" spacing={1} sx={{ mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
                         <Typography variant="caption" color="text.secondary">
                           {r.clientName} · {DateTime.fromISO(r.createdAt).toRelative() ?? ''}
                         </Typography>

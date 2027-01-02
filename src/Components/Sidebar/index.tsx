@@ -40,22 +40,32 @@ const getItems = (isAgency: boolean, isClient: boolean, isEndUser: boolean, slug
   return [];
 };
 
-const Sidebar = () => {
+const Sidebar = ({ isMobile = false, mobileOpen = false, onClose }: TSidebarProps) => {
   const { isAgency, isClient, isEndUser, clientSlug } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const branding = useBranding();
   const items = getItems(isAgency, isClient, isEndUser, clientSlug);
-
   const showBrand = !isAgency && !!(branding?.logoUrl || branding?.companyName);
+
+  const handleNavigate = (path: string) => {
+    navigate(path);
+    onClose?.();
+  };
 
   return (
     <Drawer
-      variant="permanent"
+      variant={isMobile ? 'temporary' : 'permanent'}
+      open={isMobile ? mobileOpen : true}
+      onClose={onClose}
+      ModalProps={{ keepMounted: true }}
       sx={{
-        width: SIDEBAR_WIDTH,
+        width: isMobile ? undefined : SIDEBAR_WIDTH,
         flexShrink: 0,
-        '& .MuiDrawer-paper': { width: SIDEBAR_WIDTH, boxSizing: 'border-box' }
+        '& .MuiDrawer-paper': {
+          width: SIDEBAR_WIDTH,
+          boxSizing: 'border-box'
+        }
       }}
     >
       <Toolbar />
@@ -84,7 +94,7 @@ const Sidebar = () => {
               : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
 
             return (
-              <ListItemButton key={item.path} selected={isActive} onClick={() => navigate(item.path)}>
+              <ListItemButton key={item.path} selected={isActive} onClick={() => handleNavigate(item.path)}>
                 <ListItemIcon>{item.icon}</ListItemIcon>
                 <ListItemText primary={item.label} />
               </ListItemButton>

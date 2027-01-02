@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import LogoutIcon from '@mui/icons-material/Logout';
+import MenuIcon from '@mui/icons-material/Menu';
 import {
   AppBar,
   Avatar,
@@ -20,12 +21,27 @@ import { useBranding } from '@/hooks/useBranding';
 import { logoutAction } from '@/redux/auth/slice';
 import { useAppDispatch } from '@/redux/store';
 
-export const Header = () => {
+type THeaderProps = {
+  showMenuButton?: boolean;
+  onMenuClick?: () => void;
+};
+
+export const Header = ({ showMenuButton = false, onMenuClick }: THeaderProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user, client, isAgency } = useAuth();
   const branding = useBranding();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  const companyName = isAgency ? 'TalariaOS' : branding?.companyName || client?.name || 'TalariaOS';
+  const logoUrl = isAgency ? '/talaria-wordmark-light.svg' : (branding?.logoUrl ?? null);
+  const [prevLogoUrl, setPrevLogoUrl] = useState(logoUrl);
+
+  if (logoUrl !== prevLogoUrl) {
+    setPrevLogoUrl(logoUrl);
+    setLogoFailed(false);
+  }
 
   const handleOpenMenu = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
   const handleCloseMenu = () => setAnchorEl(null);
@@ -36,22 +52,31 @@ export const Header = () => {
     navigate('/login', { replace: true });
   };
 
-  const companyName = isAgency ? 'TalariaOS' : branding?.companyName || client?.name || 'TalariaOS';
-  const logoUrl = isAgency ? null : (branding?.logoUrl ?? null);
-
   return (
     <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-      <Toolbar>
+      <Toolbar sx={{ gap: 1 }}>
+        {showMenuButton && (
+          <IconButton color="inherit" edge="start" onClick={onMenuClick} aria-label="Abrir menú">
+            <MenuIcon />
+          </IconButton>
+        )}
+
         <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-          {logoUrl && (
+          {logoUrl && !logoFailed && (
             <Box
               component="img"
               src={logoUrl}
               alt={companyName}
-              sx={{ height: 32, maxWidth: 140, objectFit: 'contain' }}
+              onError={() => setLogoFailed(true)}
+              sx={{
+                height: { xs: 24, sm: 28 },
+                maxWidth: { xs: 120, sm: 160 },
+                objectFit: 'contain',
+                ...(isAgency ? {} : { bgcolor: 'rgba(255,255,255,0.92)', p: 0.5, borderRadius: 1 })
+              }}
             />
           )}
-          <Typography variant="h6" component="div" noWrap>
+          <Typography variant="h6" component="div" noWrap sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             {companyName}
           </Typography>
         </Box>

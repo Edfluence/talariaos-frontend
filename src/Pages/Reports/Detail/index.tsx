@@ -27,6 +27,7 @@ import { useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/hooks/useAuth';
 import { useReportStream } from '@/hooks/useReportStream';
+import { useIsSmallScreen } from '@/hooks/useResponsive';
 import {
   deleteAttachmentAction,
   deleteAttachmentResetAction,
@@ -92,6 +93,7 @@ const AttachmentCard = ({
   onDelete: () => void;
   disabled?: boolean;
 }) => {
+  const isSmall = useIsSmallScreen();
   const [expanded, setExpanded] = useState(false);
   const isImage = attachment.mimeType.startsWith('image/');
   const isPdf = attachment.mimeType === 'application/pdf';
@@ -101,7 +103,8 @@ const AttachmentCard = ({
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
           gap: 1.5,
           p: 1.5,
           border: '1px solid',
@@ -110,37 +113,57 @@ const AttachmentCard = ({
           bgcolor: 'background.paper'
         }}
       >
-        {isImage ? (
-          <Box
-            component="img"
-            src={attachment.url}
-            alt={attachment.originalName}
-            onClick={() => setExpanded(true)}
-            sx={{
-              width: 64,
-              height: 64,
-              objectFit: 'cover',
-              borderRadius: 1,
-              cursor: 'pointer',
-              flexShrink: 0
-            }}
-          />
-        ) : (
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: 'action.hover',
-              borderRadius: 1,
-              flexShrink: 0
-            }}
-          >
-            <DescriptionIcon color="action" />
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            flexGrow: 1,
+            minWidth: 0,
+            width: { xs: '100%', sm: 'auto' }
+          }}
+        >
+          {isImage ? (
+            <Box
+              component="img"
+              src={attachment.url}
+              alt={attachment.originalName}
+              onClick={() => setExpanded(true)}
+              sx={{
+                width: 64,
+                height: 64,
+                objectFit: 'cover',
+                borderRadius: 1,
+                cursor: 'pointer',
+                flexShrink: 0
+              }}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: 64,
+                height: 64,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: 'action.hover',
+                borderRadius: 1,
+                flexShrink: 0
+              }}
+            >
+              <DescriptionIcon color="action" />
+            </Box>
+          )}
+
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography variant="body2" sx={{ fontWeight: 'medium' }} noWrap title={attachment.originalName}>
+              {attachment.originalName}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {formatBytes(attachment.sizeBytes)} · {isPdf ? 'PDF' : isImage ? 'Imagen' : attachment.mimeType}
+            </Typography>
           </Box>
-        )}
+        </Box>
 
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 'medium' }} noWrap title={attachment.originalName}>
@@ -150,24 +173,39 @@ const AttachmentCard = ({
             {formatBytes(attachment.sizeBytes)} · {isPdf ? 'PDF' : isImage ? 'Imagen' : attachment.mimeType}
           </Typography>
         </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            alignItems: 'center',
+            flexShrink: 0,
+            justifyContent: { xs: 'space-between', sm: 'flex-end' },
+            width: { xs: '100%', sm: 'auto' }
+          }}
+        >
+          <Button size="small" href={attachment.url} target="_blank" rel="noopener noreferrer" sx={{ minWidth: 0 }}>
+            Abrir
+          </Button>
 
-        <Button size="small" href={attachment.url} target="_blank" rel="noopener noreferrer">
-          Abrir
-        </Button>
-
-        <Tooltip title="Eliminar">
-          <span>
-            <IconButton size="small" color="error" onClick={onDelete} disabled={disabled}>
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
+          <Tooltip title="Eliminar">
+            <span>
+              <IconButton size="small" color="error" onClick={onDelete} disabled={disabled} sx={{ minWidth: 0 }}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Box>
       </Box>
 
       {isImage && (
-        <Dialog open={expanded} onClose={() => setExpanded(false)} maxWidth="lg">
+        <Dialog open={expanded} onClose={() => setExpanded(false)} maxWidth="lg" fullWidth fullScreen={isSmall}>
           <DialogContent>
-            <Box component="img" src={attachment.url} alt={attachment.originalName} sx={{ maxWidth: '100%' }} />
+            <Box
+              component="img"
+              src={attachment.url}
+              alt={attachment.originalName}
+              sx={{ maxWidth: '100%', display: 'block', margin: '0 auto' }}
+            />
           </DialogContent>
         </Dialog>
       )}
@@ -279,15 +317,33 @@ const ReportsDetail = () => {
 
   return (
     <Box>
-      <Stack direction="row" spacing={2} sx={{ mb: 3, alignItems: 'center' }}>
-        <Button variant="outlined" onClick={() => navigate(basePath)}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          mb: 3,
+          alignItems: { xs: 'stretch', sm: 'center' }
+        }}
+      >
+        <Button
+          variant="outlined"
+          onClick={() => navigate(basePath)}
+          sx={{ width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}
+        >
           ← Volver
         </Button>
-        <Typography variant="h4" sx={{ flexGrow: 1 }}>
+        <Typography
+          variant="h4"
+          sx={{
+            flexGrow: 1,
+            wordBreak: 'break-word',
+            minWidth: 0
+          }}
+        >
           {data.title}
         </Typography>
         {canTriage && (
-          <Stack direction="row" spacing={1}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ flexShrink: 0 }}>
             <Button
               variant="contained"
               color="success"
@@ -295,6 +351,7 @@ const ReportsDetail = () => {
                 dispatch(triageResetAction());
                 setTriageDialog({ open: true, mode: 'approve' });
               }}
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
             >
               Aprobar
             </Button>
@@ -305,13 +362,20 @@ const ReportsDetail = () => {
                 dispatch(triageResetAction());
                 setTriageDialog({ open: true, mode: 'reject' });
               }}
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
             >
               Rechazar
             </Button>
           </Stack>
         )}
         {canReprocess && (
-          <Button variant="contained" color="warning" onClick={handleReprocess} disabled={isReprocessing}>
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={handleReprocess}
+            disabled={isReprocessing}
+            sx={{ width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}
+          >
             {isReprocessing ? 'Reprocesando…' : 'Reprocesar'}
           </Button>
         )}
@@ -323,7 +387,7 @@ const ReportsDetail = () => {
         </Alert>
       )}
 
-      <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
+      <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap' }}>
         <StatusChip status={data.status} />
         <ClassificationChip value={data.classification} />
         <PriorityChip value={data.priority} />
@@ -332,7 +396,7 @@ const ReportsDetail = () => {
 
       <Card variant="outlined" sx={{ mb: 3 }}>
         <CardContent>
-          <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+          <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
             {data.description}
           </Typography>
         </CardContent>
@@ -409,8 +473,13 @@ const ReportsDetail = () => {
               {attachmentsUpload.error}
             </Alert>
           )}
-          {uploadFiles.length > 0 && (
-            <Button variant="contained" sx={{ mt: 2 }} onClick={handleUpload} disabled={attachmentsUpload.isUploading}>
+          {pendingUploadFiles.length > 0 && (
+            <Button
+              variant="contained"
+              sx={{ mt: 2, width: { xs: '100%', sm: 'auto' } }}
+              onClick={handleUpload}
+              disabled={attachmentsUpload.isUploading}
+            >
               {attachmentsUpload.isUploading
                 ? 'Subiendo…'
                 : `Subir ${uploadFiles.length} archivo${uploadFiles.length === 1 ? '' : 's'}`}

@@ -149,11 +149,16 @@ const ProjectForm = ({
           </CardContent>
         </Card>
 
-        <Stack direction="row" spacing={2}>
-          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <Button
+            variant="outlined"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={isDisabled}>
+          <Button type="submit" variant="contained" disabled={isDisabled} sx={{ width: { xs: '100%', sm: 'auto' } }}>
             {isSubmitting ? 'Guardando…' : (submitLabel ?? (mode === 'create' ? 'Crear proyecto' : 'Guardar cambios'))}
           </Button>
         </Stack>
