@@ -10,6 +10,7 @@ import dashboardReducer from './dashboard/slice';
 import externalTargetsReducer from './externalTargets/slice';
 import projectsReducer from './projects/slice';
 import reportsReducer from './reports/slice';
+import settingsReducer from './settings/slice';
 import usersReducer from './users/slice';
 
 const version = 1;
@@ -27,7 +28,8 @@ const persistConfig = {
     'externalTargets',
     'dashboard',
     'attachments',
-    'branding'
+    'branding',
+    'settings'
   ]
 };
 
@@ -42,6 +44,7 @@ const rootReducer = combineReducers({
   externalTargets: externalTargetsReducer,
   projects: projectsReducer,
   reports: reportsReducer,
+  settings: settingsReducer,
   users: usersReducer
 });
 

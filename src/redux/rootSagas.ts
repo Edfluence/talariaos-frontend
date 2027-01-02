@@ -15,6 +15,7 @@ import {
   watchTriageAction,
   watchTriageList
 } from './reports/sagas';
+import { watchFetchOllamaModels, watchFetchOllamaSettings, watchUpdateOllamaSettings } from './settings/sagas';
 import { watchCreateUser, watchDetailUser, watchListUsers, watchUpdateUser } from './users/sagas';
 
 const rootSagas = function* () {
@@ -50,7 +51,10 @@ const rootSagas = function* () {
     watchFetchAdminDashboard(),
     watchListAttachments(),
     watchUploadAttachments(),
-    watchDeleteAttachment()
+    watchDeleteAttachment(),
+    watchFetchOllamaModels(),
+    watchFetchOllamaSettings(),
+    watchUpdateOllamaSettings()
   ]);
 };
 

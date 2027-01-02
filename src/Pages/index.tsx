@@ -14,6 +14,7 @@ export { default as ReportsCreate } from './Reports/Create';
 export { default as ReportsDetail } from './Reports/Detail';
 export { default as ReportsList } from './Reports/List';
 export { default as ReportsTriage } from './Reports/Triage';
+export { default as SettingsOllama } from './Admin/Settings/Ollama';
 export { default as UsersCreate } from './Users/Create';
 export { default as UsersEdit } from './Users/Edit';
 export { default as UsersList } from './Users/List';

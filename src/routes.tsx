@@ -22,7 +22,8 @@ import {
   ProjectsEdit,
   ProjectsList,
   ExternalTargets,
-  ReportsTriage
+  ReportsTriage,
+  SettingsOllama
 } from '@/Pages';
 
 import ClientIndex from './Components/Guards/ClientIndex';
@@ -43,6 +44,7 @@ export const paths = {
   adminUsers: '/admin/users',
   adminReports: '/admin/reports',
   adminTargets: '/admin/targets',
+  adminSettingsOllama: '/admin/settings/ollama',
   client: {
     root: '/c/:clientSlug',
     reports: 'reports',
@@ -89,7 +91,8 @@ const router = createBrowserRouter([
               { path: paths.adminReports, element: <ReportsList /> },
               { path: `${paths.adminReports}/create`, element: <ReportsCreate /> },
               { path: `${paths.adminReports}/:reportId`, element: <ReportsDetail /> },
-              { path: paths.adminTargets, element: <ExternalTargets /> }
+              { path: paths.adminTargets, element: <ExternalTargets /> },
+              { path: paths.adminSettingsOllama, element: <SettingsOllama /> }
             ]
           }
         ]

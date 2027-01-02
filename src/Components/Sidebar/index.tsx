@@ -5,6 +5,7 @@ import FeedbackIcon from '@mui/icons-material/Feedback';
 import FolderIcon from '@mui/icons-material/Folder';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
+import TuneIcon from '@mui/icons-material/Tune';
 import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -21,7 +22,8 @@ const getItems = (isAgency: boolean, isClient: boolean, isEndUser: boolean, slug
       { label: 'Projects', path: '/admin/projects', icon: <FolderIcon /> },
       { label: 'Users', path: '/admin/users', icon: <PeopleIcon /> },
       { label: 'Reports', path: '/admin/reports', icon: <AssignmentIcon /> },
-      { label: 'External Targets', path: '/admin/targets', icon: <SettingsIcon /> }
+      { label: 'External Targets', path: '/admin/targets', icon: <SettingsIcon /> },
+      { label: 'Settings', path: '/admin/settings/ollama', icon: <TuneIcon /> }
     ];
   }
 
