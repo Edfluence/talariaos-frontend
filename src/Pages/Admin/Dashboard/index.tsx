@@ -263,7 +263,6 @@ const AdminDashboard = () => {
                       ? { direction: 'horizontal', position: { vertical: 'bottom', horizontal: 'center' } }
                       : { direction: 'vertical', position: { vertical: 'middle', horizontal: 'end' } }
                   }}
-                  margin={isSmall ? { top: 8, right: 8, bottom: 8, left: 8 } : { right: 140 }}
                 />
               )}
             </CardContent>
